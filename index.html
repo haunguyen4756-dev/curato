@@ -156,13 +156,14 @@ li{margin:5px 0 5px 18px}
 const CONFIG={
  api:'https://api.metric.xyz',   // Metric API base URL (or your own proxy)
  refreshSeconds:30,              // pool and curator data reloads automatically
- apiKey:'',                      // optional Trading API key. Anyone who gets this file can read it.
+ apiKey:'',                      // optional Trading API key (only sent to bid/ask endpoints). Users can also enter it in Settings; it then stays in their browser only.
  rpc:{                           // tried in order; put your own archive RPC first for reliable history
-  1:['https://rpc.mevblocker.io','https://eth.drpc.org','https://ethereum-rpc.publicnode.com','https://eth.merkle.io'],
-  56:['https://bsc.drpc.org','https://bsc-rpc.publicnode.com'],
-  4663:['https://rpc.mainnet.chain.robinhood.com']
+  1:['https://rpc.metric.xyz/1','https://rpc.mevblocker.io','https://eth.drpc.org','https://ethereum-rpc.publicnode.com','https://eth.merkle.io'],
+  56:['https://rpc.metric.xyz/56','https://bsc.drpc.org','https://bsc-rpc.publicnode.com'],
+  4663:['https://rpc.metric.xyz/4663','https://rpc.mainnet.chain.robinhood.com']
  }
 };
+const CONFIG_DEFAULT=JSON.parse(JSON.stringify(CONFIG));
 /* ================================================================ */
 const T={"byHash":{"0x36b4418938fe7b0f819d6ff15910ca560cd1ed2fa2fa7a51001466eca72e4c2b":"PoolAdminSpreadFeeUpdated","0x110b2812e3325bbd56817daf5318c78706a5b35a1ac8fcb6a265748a719971d9":"PoolAdminNotionalFeeUpdated","0x838f2a3cea9a48f7f30e5d2c5f9c64397184023475a40ef34a42d42f359b4a01":"PoolAdminFeeDestinationUpdated","0x130fa0622ed4c6fb84b0b778d78a5affd2cd2e45d9a61729997fbf94a01ead8a":"PoolAdminTransferred","0xb6f911f9f2e88b2670c93e17d659c74e474f9317137f035b858f7ad492c75cd7":"PoolAdminTransferProposed","0x2a2e13a2a79c3a577ffa7f5ecd943b582389107e034091f8164e88d19c22e7a2":"PoolPriceProviderChangeProposed","0x54fb41e5e9b858471fb295860a83459dc818a14ca34dfe469c53b4c8ba56afdf":"PoolPriceProviderUpdated","0xd70b5166926425083b37f7edcb01ace694743874f6156a1aea6c087a2d45058e":"PoolBidAskRefAsymmetryUpdated","0x2a1317b5b5812150d82fa4b2e5ae289f62be0c42a042edbdc69b978673746a47":"BinAdditionalFeesUpdated","0xd708418b295fcf080d236d5143d7d3a9e9694be43c2dedb73a16196b08daac56":"PauseLevelUpdated","0xa828f1edfbd0e0fcfe2da1ab74f02f00a43f2e66cce7e71e2e27866826d70cb1":"SpreadMultipliersSet","0xcc438be69ef69921558db9ebeb93214b253749c58f044dde6a8924bc53749351":"MaxStalenessSet","0x8365cc3fadd9bce63f8a7ea3fdf8890053a3832590767c86ad4d36499d96c712":"ConfidenceParamSet","0x4c8947d84ec5b72893956872efb0653c066b1b7895c0cb617c7679ee0fd1efff":"SourceSet","0xd2e53b0e07644b7b1454e645a64593008c5da66498cc760cb20c630258dad0c9":"OracleStopLossDrawdownProposed","0x8942aa69c176af7d7f2e28df8e89991cf1f27e8896932450f634aeb6bb2dc023":"OracleStopLossDrawdownSet","0x078e09a5b4e124dd27f7d30d976b11b2181c0a5a62dc4d726f6787589aac6d9c":"OracleStopLossDecaySet","0x7bcc930436e7b5dad5fdda2e4775dee0f8650a8fcf4fd63dd19b29d025fc1926":"OracleStopLossTimelockSet","0xaf8eb7a2e1d3ad13311d944f68d4d4a6511a1d0b5c40235618264c03f2b47c4d":"OracleStopLossHighWatermarkUpdated","0x645f7eb5a7ed23aa303c311d2a183c8971c6fbecb053cb99b5c0286b9dab6767":"MaxChangePerBlockSet","0xcd1c86d213d4516ed1fe6179a1e5a713705492750a768a0cdb3f942320ebf9f5":"AllowedToDepositSet","0x62094f7c0dab0903ca5fe386e5bf980da8418a1fd82056455d2b4d0683d475aa":"AllowAllDepositorsSet","0x4b36a0ddce54edb36597ee7d496df06c53fe875aba9d7257534a38d5177899aa":"PoolCreated","0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e":"Swap"},"byName":{"PoolAdminSpreadFeeUpdated":"0x36b4418938fe7b0f819d6ff15910ca560cd1ed2fa2fa7a51001466eca72e4c2b","PoolAdminNotionalFeeUpdated":"0x110b2812e3325bbd56817daf5318c78706a5b35a1ac8fcb6a265748a719971d9","PoolAdminFeeDestinationUpdated":"0x838f2a3cea9a48f7f30e5d2c5f9c64397184023475a40ef34a42d42f359b4a01","PoolAdminTransferred":"0x130fa0622ed4c6fb84b0b778d78a5affd2cd2e45d9a61729997fbf94a01ead8a","PoolAdminTransferProposed":"0xb6f911f9f2e88b2670c93e17d659c74e474f9317137f035b858f7ad492c75cd7","PoolPriceProviderChangeProposed":"0x2a2e13a2a79c3a577ffa7f5ecd943b582389107e034091f8164e88d19c22e7a2","PoolPriceProviderUpdated":"0x54fb41e5e9b858471fb295860a83459dc818a14ca34dfe469c53b4c8ba56afdf","PoolBidAskRefAsymmetryUpdated":"0xd70b5166926425083b37f7edcb01ace694743874f6156a1aea6c087a2d45058e","BinAdditionalFeesUpdated":"0x2a1317b5b5812150d82fa4b2e5ae289f62be0c42a042edbdc69b978673746a47","PauseLevelUpdated":"0xd708418b295fcf080d236d5143d7d3a9e9694be43c2dedb73a16196b08daac56","SpreadMultipliersSet":"0xa828f1edfbd0e0fcfe2da1ab74f02f00a43f2e66cce7e71e2e27866826d70cb1","MaxStalenessSet":"0xcc438be69ef69921558db9ebeb93214b253749c58f044dde6a8924bc53749351","ConfidenceParamSet":"0x8365cc3fadd9bce63f8a7ea3fdf8890053a3832590767c86ad4d36499d96c712","SourceSet":"0x4c8947d84ec5b72893956872efb0653c066b1b7895c0cb617c7679ee0fd1efff","OracleStopLossDrawdownProposed":"0xd2e53b0e07644b7b1454e645a64593008c5da66498cc760cb20c630258dad0c9","OracleStopLossDrawdownSet":"0x8942aa69c176af7d7f2e28df8e89991cf1f27e8896932450f634aeb6bb2dc023","OracleStopLossDecaySet":"0x078e09a5b4e124dd27f7d30d976b11b2181c0a5a62dc4d726f6787589aac6d9c","OracleStopLossTimelockSet":"0x7bcc930436e7b5dad5fdda2e4775dee0f8650a8fcf4fd63dd19b29d025fc1926","OracleStopLossHighWatermarkUpdated":"0xaf8eb7a2e1d3ad13311d944f68d4d4a6511a1d0b5c40235618264c03f2b47c4d","MaxChangePerBlockSet":"0x645f7eb5a7ed23aa303c311d2a183c8971c6fbecb053cb99b5c0286b9dab6767","AllowedToDepositSet":"0xcd1c86d213d4516ed1fe6179a1e5a713705492750a768a0cdb3f942320ebf9f5","AllowAllDepositorsSet":"0x62094f7c0dab0903ca5fe386e5bf980da8418a1fd82056455d2b4d0683d475aa","PoolCreated":"0x4b36a0ddce54edb36597ee7d496df06c53fe875aba9d7257534a38d5177899aa","Swap":"0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e"}};
 const CHAINS={
@@ -180,9 +181,28 @@ const AXES=[
 ];
 const MAXU128=(1n<<128n)-1n;
 const $=s=>document.querySelector(s);
-const store={get(k,d){try{const v=localStorage.getItem('csf:'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('csf:'+k,JSON.stringify(v))}catch{}}};
-const S={pools:[],curators:[],tab:'curators',sel:null,cmp:[],q:'',chain:'all',sort:'align',
- hist:{},swaps:{},live:store.get('live',{}),liveOn:false,liveSel:[],loading:true,error:null,source:'',loadedAt:null,busy:null};
+const store={get(k,d){try{const v=localStorage.getItem('csf:'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('csf:'+k,JSON.stringify(v));return true}catch{return false}},
+ del(k){try{localStorage.removeItem('csf:'+k)}catch{}},keys(){try{return Object.keys(localStorage).filter(k=>k.startsWith('csf:')).map(k=>k.slice(4))}catch{return[]}}};
+const S={histRange:'0',swapRange:'24',pools:[],curators:[],tab:'curators',sel:null,cmp:[],q:'',chain:'all',sort:'align',
+ hist:{},swaps:{},live:store.get('live',{}),liveOn:false,liveSel:store.get('liveSel',[]),loading:true,error:null,source:'',loadedAt:null,busy:null};
+/* user settings saved in this browser override CONFIG */
+const okUrl=u=>typeof u==='string'&&/^https?:\/\/[^\s]+$/i.test(u.trim());
+function applyCfg(o){
+ if(!o||typeof o!=='object')return;
+ if(okUrl(o.api))CONFIG.api=o.api.trim();
+ if(typeof o.apiKey==='string')CONFIG.apiKey=o.apiKey.trim();
+ if(Number(o.refreshSeconds)>=10)CONFIG.refreshSeconds=Math.round(+o.refreshSeconds);
+ if(o.rpc)for(const id of Object.keys(CONFIG.rpc)){const l=(o.rpc[id]||[]).filter(okUrl).map(u=>u.trim());if(l.length)CONFIG.rpc[id]=l}
+}
+applyCfg(store.get('cfg',null));
+/* deep links: #curators, #print/<curator id>, #compare, #live, #method, #settings */
+function readHash(){
+ const [t,...rest]=decodeURIComponent(location.hash.slice(1)).split('/');
+ if(['curators','print','compare','live','method','settings'].includes(t)){S.tab=t;if(t==='print'&&rest.length)S.sel=rest.join('/')}
+}
+let hashInit=false;
+function writeHash(){const h='#'+S.tab+(S.tab==='print'&&S.sel?'/'+encodeURIComponent(S.sel):'');if(location.hash!==h)try{history[hashInit?'pushState':'replaceState'](null,'',h)}catch{}hashInit=true}
+readHash();
 
 /* ---------- utils ---------- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -202,16 +222,21 @@ const txLink=(c,h)=>`<a href="${CHAINS[c].explorer}/tx/${esc(h)}" target="_blank
 const adLink=(c,a)=>`<a href="${CHAINS[c].explorer}/address/${esc(a)}" target="_blank" rel="noopener">${short(a)}</a>`;
 
 /* ---------- Metric API ---------- */
-async function api(path,opts={},tries=3){
- const h={...(opts.headers||{})};if(CONFIG.apiKey)h.Authorization='Bearer '+CONFIG.apiKey;
+// auth=true only for Trading API endpoints; public endpoints stay header-free (no CORS preflight)
+async function api(path,opts={},tries=3,auth=false){
+ const h={...(opts.headers||{})};if(auth&&CONFIG.apiKey)h.Authorization='Bearer '+CONFIG.apiKey;
  for(let i=0;;i++){
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
   try{
    const r=await fetch(CONFIG.api.replace(/\/$/,'')+path,{...opts,headers:h,signal:ctl.signal});
    if((r.status===429||r.status>=500)&&i<tries-1){await sleep(1000*(Number(r.headers.get('Retry-After'))||i+1));continue}
-   if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
+   if(!r.ok){const e=new Error('HTTP '+r.status+' '+(await r.text().catch(()=>'')).slice(0,120));e.status=r.status;throw e}
    return await r.json();
-  }catch(e){if(i>=tries-1)throw e;await sleep(700*(i+1))}finally{clearTimeout(t)}
+  }catch(e){
+   if(e.name==='AbortError')e=new Error('request timed out');
+   if(i>=tries-1||(e.status>=400&&e.status<500&&e.status!==429))throw e;
+   await sleep(700*(i+1))
+  }finally{clearTimeout(t)}
  }
 }
 async function chainPools(id){
@@ -224,10 +249,10 @@ async function chainPools(id){
  return out;
 }
 let loadTimer=null,fetching=false,lastTry=0;
-const clock=d=>d.toLocaleTimeString('en-GB');
 // first call shows the loading state; later calls update in place and keep the last good data on failure
+let reloadAfter=false;
 async function load(){
- if(fetching)return;fetching=true;lastTry=Date.now();clearTimeout(loadTimer);
+ if(fetching){reloadAfter=true;return}fetching=true;lastTry=Date.now();clearTimeout(loadTimer);
  const first=!S.pools.length;
  if(first&&!S.error)setStatus('Loading',false);
  const ids=Object.keys(CHAINS),res=await Promise.allSettled(ids.map(chainPools));
@@ -239,16 +264,19 @@ async function load(){
  S.loading=false;
  if(pools.length){
   ingest(pools.concat(old),'Live Metric API');S.error=fails.length?{partial:fails}:null;
-  setStatus(`${fails.length?'Partly updated':'Live'} · ${clock(S.loadedAt)}`,true);refreshView(first);
- }else if(S.pools.length){S.error={stale:fails};setStatus(`Update failed · data from ${clock(S.loadedAt)}`,false);refreshView(false)}
+  setStatus(fails.length?'Partly updated':'Live',true);refreshView(first);
+ }else if(S.pools.length){S.error={stale:fails};setStatus('Update failed',false);refreshView(false)}
  else{S.error={fatal:fails.length?fails:['The API returned no pools.']};setStatus('Offline · retrying',false);render()}
  schedule(S.pools.length?CONFIG.refreshSeconds:15);
+ if(reloadAfter){reloadAfter=false;load()}
 }
 function schedule(sec){clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(document.hidden)schedule(sec);else load()},sec*1000)}
 function refreshView(first){
  const a=document.activeElement;
  // an open dropdown would close if the page were redrawn now; the next cycle catches up
- if(!first&&a?.tagName==='SELECT')return;
+ if(!first&&a?.tagName==='SELECT'&&!a.dataset.done)return;
+ // never wipe a settings form the user is editing
+ if(!first&&S.tab==='settings')return;
  const key=['open','feat','cmp','live','tab','act'].find(k=>a?.dataset?.[k]),sel=key?`[data-${key}="${CSS.escape(a.dataset[key])}"]`:null;
  const left=[...document.querySelectorAll('.tw')].map(e=>e.scrollLeft);
  $('#main').classList.toggle('quiet',!first);
@@ -267,9 +295,14 @@ function ingest(pools,source){
   if(!m.has(id))m.set(id,{id,name:p.adminUsername||null,verified:false,admins:new Set(),pools:[]});
   const c=m.get(id);c.pools.push(p);c.admins.add(p.admin);c.verified=c.verified||!!p.verifiedAdmin;
  }
- S.curators=[...m.values()];S.curators.forEach(score);
+ S.curators=[...m.values()];
+ // restore scans saved in this browser
+ for(const c of S.curators)if(!(c.id in S.hist))S.hist[c.id]=store.get('hist:'+c.id,null);
+ for(const p of pools){const k=pkey(p);if(!(k in S.swaps))S.swaps[k]=store.get('sw:'+k,null)}
+ S.curators.forEach(score);
  if(!S.curators.find(c=>c.id===S.sel))S.sel=[...S.curators].sort((a,b)=>b.tvl-a.tvl)[0]?.id||null;
  S.cmp=S.cmp.filter(i=>S.curators.some(c=>c.id===i));
+ S.liveSel=S.liveSel.filter(i=>S.curators.some(c=>c.id===i));
  if(!S.cmp.length)S.cmp=[...S.curators].sort((a,b)=>b.tvl-a.tvl).slice(0,3).map(c=>c.id);
 }
 
@@ -405,7 +438,7 @@ function decodeHistory(c,cid,logs,head,pools){
    targets=byProv.get(a)||[];if(!targets.length)continue;
    if(name==='SourceSet'){const s=addr(l.topics[1]);const prev=track(a+'src',s);cat='spread';initial=prev===undefined&&/^0x0{40}$/.test(s);if(initial)cat='info';title=`Quote source ${/^0x0{40}$/.test(s)?'set to reference mode':'set to '+short(s)}`}
    else if(name==='ConfidenceParamSet'){const v=n_(l.topics[1]?l.topics[1].slice(2):w[0]),prev=track(a+'conf',v);cat='spread';dir=prev===undefined?'unknown':v>prev?'wider':v<prev?'tighter':'neutral';title=`Confidence parameter ${prev===undefined?'':prev+' → '}${v}`}
-   else{const v=[Number(big(w[0])),Number(big(w[1]))],prev=track(a+name,v);
+   else{const vals=[...l.topics.slice(1).map(t=>t.slice(2)),...w],v=[Number(big(vals[0])),Number(big(vals[1]))],prev=track(a+name,v);
     const d=prev===undefined?null:(v[0]+v[1])-(prev[0]+prev[1]);
     if(name==='SpreadMultipliersSet'){cat='spread';dir=d==null?'unknown':d>0?'wider':d<0?'tighter':'neutral';const f=x=>x.map(y=>fx(y/1e18)+'×').join(' / ');title=`Spread multipliers ${prev?f(prev)+' → ':''}${f(v)}`}
     else{cat='stale';dir=d==null?'unknown':d>0?'adverse':d<0?'friendly':'neutral';title=`Max price age ${prev?prev.join('s / ')+'s → ':''}${v.join('s / ')}s`}
@@ -452,26 +485,41 @@ async function scanHistory(c){
  const days=+($('#histRange')?.value||0);S.busy={kind:'hist',stop:false,p:0,msg:'Reading chain head…'};render();
  try{
   let ev=[],complete=true,errs=[],span=0;
-  for(const cid of c.chains){
-   const pools=c.pools.filter(p=>p.cid===cid),head=await headInfo(cid);
-   const created=Math.min(...pools.map(p=>p.createdBlockNumber||head.n));
-   let from=created-Math.round(86400/head.bt);
-   if(days)from=Math.max(from,head.n-Math.round(days*86400/head.bt));
-   from=Math.max(0,from);
-   const uniq=x=>[...new Set(x.filter(Boolean).map(low))];
-   const address=uniq(pools.flatMap(p=>[p.poolAddress,p.poolFactoryAddress,p.priceProviderAddress,...(p.extensions||[])]));
-   const topics=[Object.entries(T.byHash).filter(([,n])=>n!=='Swap').map(([h])=>h)];
-   const r=await scanLogs(cid,{address,topics},from,head.n,(f,n)=>progress(f,`${CHAINS[cid].name}: ${Math.round(f*100)}% scanned · ${n} logs`));
-   if(!r.complete){complete=false;errs.push(`${CHAINS[cid].name}: reached block ${r.reached} of ${from} (${r.error})`)}
-   span=Math.max(span,(head.n-Math.max(r.reached,created))*head.bt/86400);
-   const dec=decodeHistory(c,cid,r.logs,head,pools);
-   // exact timestamps for the newest events
-   const need=[...new Set(dec.filter(e=>!e.exact).slice(-60).map(e=>e.block))];
-   for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async b=>{try{const x=await rpc(cid,'eth_getBlockByNumber',[hx(b),false]);dec.forEach(e=>{if(e.block===b){e.ts=+x.timestamp;e.exact=true}})}catch{}}));
-   ev=ev.concat(dec);
+  const chains=c.chains;
+  for(let ci=0;ci<chains.length;ci++){
+   const cid=chains[ci],nm=CHAINS[cid].name;
+   if(S.busy.stop){complete=false;errs.push(nm+': stopped by user');continue}
+   try{
+    const pools=c.pools.filter(p=>p.cid===cid),head=await headInfo(cid);
+    const created=Math.min(...pools.map(p=>num(p.createdBlockNumber)||head.n));
+    let from=created-Math.round(86400/head.bt);
+    if(days)from=Math.max(from,head.n-Math.round(days*86400/head.bt));
+    from=Math.max(0,from);
+    const uniq=x=>[...new Set(x.filter(Boolean).map(low))];
+    const address=uniq(pools.flatMap(p=>[p.poolAddress,p.poolFactoryAddress,p.priceProviderAddress,...(p.extensions||[])]));
+    const topics=[Object.entries(T.byHash).filter(([,n])=>n!=='Swap').map(([h])=>h)];
+    // some public RPCs cap the number of addresses per eth_getLogs
+    const size=cid===56?10:40,groups=[];for(let i=0;i<address.length;i+=size)groups.push(address.slice(i,i+size));
+    let logs=[],reached=from,ok=true,why='';
+    for(let g=0;g<groups.length;g++){
+     const r=await scanLogs(cid,{address:groups[g],topics},from,head.n,(f,n)=>progress((ci+(g+f)/groups.length)/chains.length,`${nm}: ${Math.round((g+f)/groups.length*100)}% scanned · ${logs.length+n} logs`));
+     logs=logs.concat(r.logs);if(!r.complete){ok=false;reached=Math.max(reached,r.reached);why=r.error}
+    }
+    if(!ok){complete=false;errs.push(`${nm}: reached block ${reached} of ${from} (${why||'RPC limit'})`)}
+    span=Math.max(span,(head.n-Math.max(reached,created))*head.bt/86400);
+    const dec=decodeHistory(c,cid,logs,head,pools);
+    // exact timestamps for the newest events
+    progress((ci+1)/chains.length,`${nm}: reading block times…`);
+    const need=[...new Set(dec.filter(e=>!e.exact).slice(-60).map(e=>e.block))];
+    for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async b=>{try{const x=await rpc(cid,'eth_getBlockByNumber',[hx(b),false]);dec.forEach(e=>{if(e.block===b){e.ts=+x.timestamp;e.exact=true}})}catch{}}));
+    ev=ev.concat(dec);
+   }catch(e){complete=false;errs.push(nm+': '+e.message)}
   }
   ev.sort((a,b)=>b.ts-a.ts);
-  S.hist[c.id]={events:ev,complete,errs,days:span,window:days,at:Date.now()};
+  const h={events:ev,complete,errs,days:span,window:days,at:Date.now()};
+  S.hist[c.id]=h;
+  if(!store.set('hist:'+c.id,h))store.set('hist:'+c.id,{...h,events:ev.slice(0,400)});
+  if(errs.length&&!ev.length)toast('History scan failed: '+errs[0]);
  }catch(e){toast(e.message)}
  S.busy=null;S.curators.forEach(score);render();
 }
@@ -483,10 +531,12 @@ async function analyzeSwaps(c){
  for(let i=0;i<top.length&&!S.busy.stop;i++){
   const p=top[i];
   try{
-   const head=heads[p.cid]??=await headInfo(p.cid),from=Math.max(p.createdBlockNumber||0,head.n-Math.round(hours*3600/head.bt));
+   const head=heads[p.cid]??=await headInfo(p.cid),from=Math.max(num(p.createdBlockNumber)||0,head.n-Math.round(hours*3600/head.bt));
    const r=await scanLogs(p.cid,{address:p.poolAddress,topics:[T.byName.Swap]},from,head.n,(f,n)=>progress((i+f)/top.length,`${p.pair} (${i+1}/${top.length}) · ${n} swaps`));
    if(!r.complete)errs.push(`${p.pair}: partial window (${r.error})`);
-   S.swaps[pkey(p)]=pairSwaps(p,r.logs,head);
+   const res=pairSwaps(p,r.logs,head);res.hours=hours;res.at=Date.now();
+   S.swaps[pkey(p)]=res;
+   if(!store.set('sw:'+pkey(p),res))store.set('sw:'+pkey(p),{...res,pairs:res.pairs.slice(-1500)});
   }catch(e){errs.push(p.pair+': '+e.message)}
  }
  S.busy=null;S.swaps['err-'+c.id]={errs,hours,pairs:[]};S.curators.forEach(score);
@@ -497,7 +547,8 @@ function pairSwaps(p,logs,head){
  logs.sort((a,b)=>(+a.blockNumber-+b.blockNumber)||(+a.logIndex-+b.logIndex));
  const sw=[];
  for(const l of logs){
-  const w=words(l.data),d=big(w[1]),d0=Number(signed(d>>128n,128))/10**p.token0Decimals,d1=Number(signed(d,128))/10**p.token1Decimals;
+  const w=words(l.data);if(w.length<2)continue;
+  const d=big(w[1]),d0=Number(signed(d>>128n,128))/10**(num(p.token0Decimals)??18),d1=Number(signed(d,128))/10**(num(p.token1Decimals)??18);
   if(!d0||!d1||Math.sign(d0)===Math.sign(d1))continue;
   const usdv=Math.abs(d1)*(num(p.token1FiatPrice)||0);if(p.token1FiatPrice&&usdv<50)continue;
   sw.push({t:l.blockTimestamp?+l.blockTimestamp:head.t-(head.n-+l.blockNumber)*head.bt,px:Math.abs(d1/d0),buy:d0<0});
@@ -514,26 +565,47 @@ function progress(f,msg){if(!S.busy)return;S.busy.p=f;S.busy.msg=msg;const b=$('
 
 /* ---------- live monitor ---------- */
 let liveTimer=null;
+let polling=false;
 async function poll(){
+ if(polling)return;polling=true;
+ try{
  const sel=S.curators.filter(c=>S.liveSel.includes(c.id)),by={};
  sel.forEach(c=>c.pools.forEach(p=>(by[p.cid]??=[]).push(p)));
+ let okAny=false;
  for(const [cid,ps] of Object.entries(by)){
-  const list=[...ps].sort((a,b)=>tvlOf(b)-tvlOf(a)).slice(0,100);
-  try{
-   const j=await api(`/public/v1/evm/${cid}/bid_ask/batch`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pools:list.map(p=>p.poolAddress),depth:false})},2);
-   for(const r of j.results||[]){
-    if(!r.quote)continue;const q=r.quote,k=cid+'-'+low(r.poolAddress),a=BigInt(q.askAdj),b=BigInt(q.bidAdj),open=b>0n&&a<MAXU128&&a>=b;
-    const x={t:q.serverTs,st:q.priceProviderStatus,hs:open?Number((a-b)*10000000000n/(a+b))/1e6:null,mid:open?Number(a+b)/2/2**64:null,side:open?'':(b===0n&&a>=MAXU128?'both':b===0n?'bid':'ask')};
-    const arr_=S.live[k]??=[];if(arr_.at(-1)?.t!==x.t){arr_.push(x);if(arr_.length>600)arr_.shift()}
+  const all=[...ps].sort((a,b)=>tvlOf(b)-tvlOf(a)),byAddr=new Map(all.map(p=>[low(p.poolAddress),p]));
+  for(let i=0;i<all.length&&S.liveOn;i+=100){
+   const list=all.slice(i,i+100);
+   try{
+    const j=await api(`/public/v1/evm/${cid}/bid_ask/batch`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pools:list.map(p=>p.poolAddress),depth:false})},2,true);
+    for(const r of (j.results||j.data||[])){
+     try{
+      const q=r.quote||r;if(q==null||q.askAdj==null||q.bidAdj==null)continue;
+      const addr_=low(r.poolAddress||q.poolAddress),p=byAddr.get(addr_);if(!p)continue;
+      const k=cid+'-'+addr_,a=BigInt(q.askAdj),b=BigInt(q.bidAdj),open=b>0n&&a<MAXU128&&a>=b;
+      let t=Number(q.serverTs)||Math.floor(Date.now()/1000);if(t>1e12)t=Math.floor(t/1000);
+      const x={t,st:q.priceProviderStatus||r.priceProviderStatus||p.priceProviderStatus||'healthy',hs:open?Number((a-b)*10000000000n/(a+b))/1e6:null,mid:open?Number(a+b)/2/2**64:null,side:open?'':(b===0n&&a>=MAXU128?'both':b===0n?'bid':'ask')};
+      const arr_=S.live[k]??=[];if(arr_.at(-1)?.t!==x.t){arr_.push(x);if(arr_.length>600)arr_.shift()}
+     }catch{}
+    }
+    okAny=true;
+   }catch(e){
+    if(e.status===401||e.status===403){S.liveOn=false;clearInterval(liveTimer);toast('Metric rejected the Trading API key (unknown or revoked). Clear or replace it under Settings; the quote endpoint also works without a key.');render();return}
+    toast(CHAINS[cid].name+' quote request failed: '+e.message);
    }
-   setStatus('Live sampling',true);
-  }catch(e){toast('Quote request failed: '+e.message)}
+  }
  }
- store.set('live',S.live);S.curators.forEach(score);if(S.tab==='live')render();
+ if(okAny)setStatus('Live sampling',true);
+ if(!store.set('live',S.live)){for(const k in S.live)S.live[k]=S.live[k].slice(-150);store.set('live',S.live)}
+ S.curators.forEach(score);if(S.tab==='live'&&!S.busy)refreshView(false);
+ }finally{polling=false}
 }
 function toggleLive(){
  S.liveOn=!S.liveOn;clearInterval(liveTimer);
- if(S.liveOn){if(!S.liveSel.length){S.liveOn=false;return toast('Select at least one curator.')}poll();liveTimer=setInterval(()=>{if(!document.hidden)poll()},15000)}
+ if(S.liveOn){
+  if(!S.liveSel.length){S.liveOn=false;return toast('Select at least one curator.')}
+  poll();liveTimer=setInterval(()=>{if(!document.hidden)poll()},15000)
+ }else setStatus(S.error?'Update failed':'Live',!S.error);
  render();
 }
 function liveStats(c){
@@ -590,7 +662,7 @@ function radar(list){
 }
 
 /* ---------- views ---------- */
-const TABS=[['curators','Curators'],['print','Fingerprint'],['compare','Compare'],['live','Live Monitor'],['method','Methodology']];
+const TABS=[['curators','Curators'],['print','Fingerprint'],['compare','Compare'],['live','Live Monitor'],['method','Methodology'],['settings','Settings']];
 let tickFor=null,counted=null,entered=null;
 function ticker(){
  if(tickFor===S.pools)return;tickFor=S.pools;
@@ -608,14 +680,15 @@ function render(){
  const C=S.curators;
  hero();
  let al='';
- if(S.error?.fatal)al=`<div class="note err"><b>Could not load data from the Metric API.</b><br>${S.error.fatal.map(esc).join('<br>')}<br>A network block or browser CORS policy can cause this. Serve the file over http (for example <code>python -m http.server</code>) or set a proxy URL as <code>CONFIG.api</code> in the file. The page retries automatically. No placeholder numbers are shown.</div>`;
+ if(S.error?.fatal)al=`<div class="note err"><b>Could not load data from the Metric API.</b><br>${S.error.fatal.map(esc).join('<br>')}<br>A network block, ad blocker or browser CORS policy can cause this. Serve the file over http (for example <code>python -m http.server</code>) or set a proxy URL under Settings. The page retries automatically. No placeholder numbers are shown.<div class="row" style="margin-top:8px"><button data-act="retry">Retry now</button><button data-tab="settings">Open Settings</button></div></div>`;
  if(S.error?.stale)al=`<div class="note">The latest update failed, so you are seeing the last data received. Retrying automatically. ${S.error.stale.map(esc).join(' · ')}</div>`;
  if(S.error?.partial)al=`<div class="note">Some chains failed to load: ${S.error.partial.map(esc).join(' · ')}</div>`;
  $('#alert').innerHTML=al;
  const f=document.activeElement?.id,pos=document.activeElement?.selectionStart;
- const v={curators:vCurators,print:vPrint,compare:vCompare,live:vLive,method:vMethod}[S.tab];
- const m=$('#main'),same=m.dataset.tab===S.tab;
- m.innerHTML=`<div class="${same?'':'view'}">${S.loading&&S.tab!=='method'?'<div class="sk"></div>'.repeat(4):v()}</div>`;m.dataset.tab=S.tab;
+ const v={curators:vCurators,print:vPrint,compare:vCompare,live:vLive,method:vMethod,settings:vSettings}[S.tab];
+ const m=$('#main'),same=m.dataset.view===S.tab;
+ m.innerHTML=`<div class="${same?'':'view'}">${S.loading&&S.tab!=='method'&&S.tab!=='settings'?'<div class="sk"></div>'.repeat(4):v()}</div>`;m.dataset.view=S.tab;
+ writeHash();
  if(f==='q'){const e=$('#q');if(e){e.focus();e.setSelectionRange(pos,pos)}}
  if(!S.loading&&S.curators.length&&S.tab==='curators'&&!entered){entered=true;m.firstElementChild.classList.add('fresh')}
  ticker();countUp();paint(0);
@@ -648,6 +721,7 @@ function vCurators(){
  <div class="ring" style="--v:${c.align??0}" title="Style score, ${c.known} of 6 metrics"><b>${c.align==null?'—':Math.round(c.align)}<small>${c.known}/6</small></b></div>
  <div class="m">TVL<b>${usd(c.tvl)}</b></div><div class="m">Curator share<b>${pct(c.share)}</b></div><div class="m">Max price age<b>${c.stale==null?'—':fx(c.stale,0)+'s'}</b></div><div class="m">Markout APR<b style="color:${c.markout>0?'var(--mint)':c.markout<0?'var(--rd)':'inherit'}">${c.markout==null?'—':fx(c.markout/100,1)+'%'}</b></div></article>`).join('')||'<div class="card mut">No curator matches this filter.</div>'}</div>`;
 }
+const opts=(list,v)=>list.map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('');
 function busyBox(kind){return S.busy?.kind===kind?`<div class="prog"><i id="pbar" style="width:${S.busy.p*100}%"></i></div><div class="row"><span class="sm mut" id="pmsg">${esc(S.busy.msg)}</span><button data-act="stop">Stop</button></div>`:''}
 function answers(c){
  const h=S.hist[c.id],ev=events(c),w=c.widen,L=liveStats(c),A=[];
@@ -674,15 +748,15 @@ function vPrint(){
  <div class="card"><div class="row" style="justify-content:space-between"><h3>Behavior metrics</h3><span class="mut sm">Style score <b style="color:var(--tx);font:800 24px var(--disp)">${c.align==null?'—':Math.round(c.align)}</b> / 100 · ${c.known} of 6 measured</span></div>
  ${AXES.map(a=>{const v=c.ax[a.k];return`<div class="axis"><div class="h"><span>${a.n}</span><b>${v==null?'<span class="tag y">no data</span>':Math.round(v)}</b></div><div class="bar">${v==null?'':`<i style="width:${v}%"></i>`}</div><div class="sm mut">${a.d}</div></div>`}).join('')}
  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
- <div class="row"><select id="histRange" aria-label="History range"><option value="0">Full history</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select><button class="pri" data-act="hist" ${S.busy?'disabled':''}>Scan history</button>
- <select id="swapRange" aria-label="Swap window"><option value="24">24h swaps</option><option value="72">3d swaps</option><option value="168">7d swaps</option></select><button class="pri" data-act="swaps" ${S.busy?'disabled':''}>Analyze swaps</button></div>${busyBox('hist')}${busyBox('swap')}
+ <div class="row"><select id="histRange" aria-label="History range">${opts([['0','Full history'],['30','Last 30 days'],['7','Last 7 days']],S.histRange)}</select><button class="pri" data-act="hist" ${S.busy?'disabled':''}>Scan history</button>
+ <select id="swapRange" aria-label="Swap window">${opts([['24','24h swaps'],['72','3d swaps'],['168','7d swaps']],S.swapRange)}</select><button class="pri" data-act="swaps" ${S.busy?'disabled':''}>Analyze swaps</button></div>${busyBox('hist')}${busyBox('swap')}
  ${se?.errs?.length?`<div class="note">${se.errs.map(esc).join('<br>')}</div>`:''}</div></div>
  <h2>Four questions before you deposit</h2>${answers(c)}
  <h2>Pools run by ${esc(label(c))}</h2><div class="card tw"><table><tr><th>Pair</th><th>Chain</th><th>Tier</th><th>Status</th><th class="n">TVL</th><th class="n">Curator share</th><th class="n">Min margin</th><th class="n">Spread mult.</th><th class="n">Max age</th><th class="n">Stop-loss</th><th>Pricing</th><th class="n">Markout 7d·5m</th></tr>
  ${[...c.pools].sort((a,b)=>tvlOf(b)-tvlOf(a)).map(p=>{const d=p.priceProviderDetails||{},t=p.classificationSummary?.tierQualification,m=num(p.markoutByWindow?.['7d']?.byHorizon?.['5m']?.aprBps),dd=num(p.extensionDetails?.stopLoss?.drawdownE6),ok=p.priceProviderStatus==='healthy'&&!p.pauseLevel;
  return`<tr><td><b>${esc(p.pair)}</b> <span class="addr">${adLink(p.cid,p.poolAddress)}</span></td><td>${CHAINS[p.cid].name}</td><td><span class="tag ${{green:'g',yellow:'y',red:'r',black:'r'}[t]||''}">${esc(t||'unknown')}</span></td><td><span class="tag ${ok?'g':'r'}">${esc(p.pauseLevel?'paused L'+p.pauseLevel:p.priceProviderStatus)}</span></td><td class="n">${usd(num(p.tvlFiat))}</td><td class="n">${num(p.spreadAdminFeeE6)==null?'—':fx(p.spreadAdminFeeE6/1e4)+'%'}</td><td class="n">${num(d.minMargin)==null?'—':fx(d.minMargin/1e14,3)+' bps'}</td><td class="n">${num(d.baseSpreadMult)==null?'—':fx(d.baseSpreadMult/1e18)+'/'+fx(d.quoteSpreadMult/1e18)+'×'}</td><td class="n">${maxStale(p)==null?'—':maxStale(p)+'s'}</td><td class="n">${dd==null?'none':fx(dd/1e4,1)+'%'}</td><td>${p.lockedPricing?'<span class="tag g">locked</span>':`<span class="tag y">mutable · ${dur(num(p.priceProviderCooldownSecs))} delay</span>`}${p.priceProviderChange?' <span class="tag r">change pending</span>':''}</td><td class="n">${m==null?'—':fx(m/100,1)+'%'}</td></tr>`}).join('')}</table></div>
  <h2>Onchain behavior timeline</h2>
- ${!h?'<div class="card mut">Press “Scan history” to read this curator’s events from public RPC nodes.</div>':`${h.complete?'':`<div class="note">Partial scan. ${h.errs.map(esc).join(' · ')}. To fix this, put your own archive RPC first in CONFIG at the top of the script.</div>`}<div class="card tw">${h.events.length?`<table><tr><th>Time (UTC)</th><th>Pool</th><th>Type</th><th>Change</th><th>Direction</th><th>Tx</th></tr>${h.events.slice(0,200).map(e=>`<tr><td>${e.exact?'':'≈ '}${new Date(e.ts*1000).toISOString().slice(0,16).replace('T',' ')}</td><td>${esc(e.pool)}</td><td><span class="tag">${e.initial?'setup':e.cat}</span></td><td>${esc(e.title)}</td><td>${e.initial||e.dir==='neutral'?'':`<span class="tag ${dirTag[e.dir]||''}">${e.dir==='adverse'?'against LPs':e.dir==='friendly'?'favors LPs':e.dir}</span>`}</td><td>${txLink(e.cid,e.tx)}</td></tr>`).join('')}</table>`:'<div style="padding:18px" class="mut">No matching events in the scanned range.</div>'}</div><div class="sm mut">${h.events.length} events · about ${fx(h.days,1)} days covered${h.events.length>200?' · showing newest 200, export for all':''}</div>`}`;
+ ${!h?'<div class="card mut">Press “Scan history” to read this curator’s events from public RPC nodes.</div>':`${h.complete?'':`<div class="note">Partial scan. ${h.errs.map(esc).join(' · ')}. To fix this, put your own archive RPC first under <a href="#" data-tab="settings">Settings</a>.</div>`}<div class="card tw">${h.events.length?`<table><tr><th>Time (UTC)</th><th>Pool</th><th>Type</th><th>Change</th><th>Direction</th><th>Tx</th></tr>${h.events.slice(0,200).map(e=>`<tr><td>${e.exact?'':'≈ '}${new Date(e.ts*1000).toISOString().slice(0,16).replace('T',' ')}</td><td>${esc(e.pool)}</td><td><span class="tag">${e.initial?'setup':e.cat}</span></td><td>${esc(e.title)}</td><td>${e.initial||e.dir==='neutral'?'':`<span class="tag ${dirTag[e.dir]||''}">${e.dir==='adverse'?'against LPs':e.dir==='friendly'?'favors LPs':e.dir}</span>`}</td><td>${txLink(e.cid,e.tx)}</td></tr>`).join('')}</table>`:'<div style="padding:18px" class="mut">No matching events in the scanned range.</div>'}</div><div class="sm mut">${h.events.length} events · about ${fx(h.days,1)} days covered · scanned ${ago(h.at)}${h.events.length>200?' · showing newest 200, export for all':''}</div>`}`;
 }
 function vCompare(){
  if(!S.curators.length)return empty();
@@ -698,10 +772,10 @@ function vLive(){
  return`<div class="card"><div class="row" style="justify-content:space-between"><div><h3>Live quote sampler</h3><div class="sm mut">Polls Metric’s batch bid/ask endpoint every 15 seconds while this page is open. Samples stay in this browser.</div></div><div class="row"><button class="pri" data-act="live">${S.liveOn?'Stop sampling':'Start sampling'}</button><button data-act="clear">Clear samples</button></div></div>
  <div class="row" style="margin-top:12px">${[...S.curators].sort((a,b)=>b.tvl-a.tvl).map(c=>`<button class="chip ${S.liveSel.includes(c.id)?'on':''}" data-live="${esc(c.id)}">${esc(label(c))}</button>`).join('')}</div></div>
  ${sel.map(c=>{const L=liveStats(c),w=c.widen;return`<h2><span class="dot ${S.liveOn?'live':''}"></span>${esc(label(c))}</h2><div class="stats">${[['Median half spread',L.hs==null?'—':fx(L.hs)+' bps'],['Unhealthy samples',L.n?L.bad+' / '+L.n:'—'],['One-sided samples',L.n?L.closed:'—'],['Volatile / calm spread',w?fx(w.ratio)+'×':'collecting']].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
- <div class="card tw"><table><tr><th>Pair</th><th>Status</th><th class="n">Mid (token1)</th><th class="n">Half spread</th><th>Spread trend</th><th class="n">Samples</th></tr>${[...c.pools].sort((a,b)=>tvlOf(b)-tvlOf(a)).slice(0,25).map(p=>{const s=S.live[pkey(p)]||[],x=s.at(-1);return`<tr><td>${esc(p.pair)} <span class="mut sm">${CHAINS[p.cid].name}</span></td><td>${x?`<span class="tag ${x.st==='healthy'&&!x.side?'g':'r'}">${esc(x.st)}${x.side?' · '+x.side+' closed':''}</span>`:'—'}</td><td class="n">${x?.mid==null?'—':Number(x.mid.toPrecision(7))}</td><td class="n">${x?.hs==null?'—':fx(x.hs,3)+' bps'}</td><td>${spark(s.filter(y=>y.hs!=null).slice(-80).map(y=>y.hs))}</td><td class="n">${s.length}</td></tr>`}).join('')}</table></div>`}).join('')}`;
+ <div class="card tw"><table><tr><th>Pair</th><th>Status</th><th class="n">Mid (token1 per token0)</th><th class="n">Half spread</th><th>Spread trend</th><th class="n">Samples</th></tr>${[...c.pools].sort((a,b)=>tvlOf(b)-tvlOf(a)).slice(0,25).map(p=>{const s=S.live[pkey(p)]||[],x=s.at(-1);return`<tr><td>${esc(p.pair)} <span class="mut sm">${CHAINS[p.cid].name}</span></td><td>${x?`<span class="tag ${x.st==='healthy'&&!x.side?'g':'r'}">${esc(x.st)}${x.side?' · '+x.side+' closed':''}</span>`:'—'}</td><td class="n">${x?.mid==null?'—':Number(x.mid.toPrecision(7))}</td><td class="n">${x?.hs==null?'—':fx(x.hs,3)+' bps'}</td><td>${spark(s.filter(y=>y.hs!=null).slice(-80).map(y=>y.hs))}</td><td class="n">${s.length}</td></tr>`}).join('')}</table></div>`}).join('')}`;
 }
 function vMethod(){return`<div class="card"><h3>Where the numbers come from</h3><ul>
-<li><b>Metric public API</b> (<a href="https://docs.metric.xyz/reference/api" target="_blank" rel="noopener">docs</a>): <code>/public/v1/evm/{chain}/metadata?include24h=true</code> for curators, fees, price provider settings, extensions, tiers, TVL, volume and markout; <code>/bid_ask/batch</code> for live quotes. Public chains: Ethereum, BNB Chain, Robinhood.</li>
+<li><b>Metric public API</b> (<a href="https://docs.metric.xyz/reference/api" target="_blank" rel="noopener">docs</a>): <code>/public/v1/evm/{chain}/metadata?include24h=true</code> for curators, fees, price provider settings, extensions, tiers, TVL, volume and markout; <code>/bid_ask/batch</code> for live quotes (public; an optional Trading API key under Settings raises the rate limit). Public chains: Ethereum, BNB Chain, Robinhood.</li>
 <li><b>Onchain events</b> via public JSON-RPC, since the documented API pages used here list no history endpoint. Event signatures come from Metric’s published contracts and SDK.</li></ul></div>
 <div class="card" style="margin-top:14px"><h3>Scoring (0–100, higher is more LP-protective)</h3><ul>
 <li><b>Fee fairness</b> = 100 × (1 − share / 30%), TVL-weighted; −10 if a curator notional fee is on; −15 per scanned fee increase. The 30% scale is this tool’s choice.</li>
@@ -712,6 +786,30 @@ function vMethod(){return`<div class="card"><h3>Where the numbers come from</h3>
 <li><b>LP outcome</b> = 50 + 50 × tanh(markout APR bps / 2000), 7-day window, 5-minute horizon, volume-weighted.</li>
 <li><b>Style score</b> is the mean of measured axes only. Compare curators with the same coverage. <b>Similarity</b> = 100 − RMS distance on shared axes.</li></ul></div>
 <div class="note">Limits: markout is not realized profit and does not predict returns. Provider parameter changes may be made by a provider owner or updater, not only the pool admin. History covers each pool’s current price provider and extensions. Bin fee and parameter direction is “unknown” when no earlier value is in the scanned range. Verification by Metric is not an endorsement. This is not financial advice.</div>`}
+function vSettings(){
+ const ta=id=>esc((CONFIG.rpc[id]||[]).join('\n'));
+ const saved=store.keys(),nh=saved.filter(k=>k.startsWith('hist:')).length,ns=saved.filter(k=>k.startsWith('sw:')).length,nl=Object.keys(S.live).length;
+ return`<div class="two"><div class="card"><h3>Data sources</h3><div class="sm mut" style="margin-bottom:12px">Saved only in this browser. They override the defaults written in the file.</div>
+ <label class="sm mut" for="cfgApi">Metric API base URL (or your proxy)</label><input id="cfgApi" style="width:100%;margin:4px 0 12px" value="${esc(CONFIG.api)}" placeholder="https://api.metric.xyz">
+ <label class="sm mut" for="cfgKey">Trading API key (optional: raises the rate limit for Live Monitor quotes; an invalid key is refused)</label><input id="cfgKey" type="password" autocomplete="off" style="width:100%;margin:4px 0 12px" value="${esc(CONFIG.apiKey)}" placeholder="not set">
+ <label class="sm mut" for="cfgRef">Auto refresh, seconds (min 10)</label><input id="cfgRef" type="number" min="10" step="5" style="width:120px;margin:4px 0 12px;display:block" value="${CONFIG.refreshSeconds}">
+ ${Object.entries(CHAINS).map(([id,c])=>`<label class="sm mut" for="cfgRpc${id}">${c.name} RPC URLs, one per line, tried in order</label><textarea id="cfgRpc${id}" rows="3" spellcheck="false" style="width:100%;margin:4px 0 12px;font:12px ui-monospace,monospace;color:var(--tx);background:rgba(19,12,54,.8);border:1px solid var(--line);border-radius:12px;padding:9px 12px;resize:vertical">${ta(id)}</textarea>`).join('')}
+ <div class="row"><button class="pri" data-act="saveCfg">Save and reload data</button><button data-act="testRpc">Test RPCs</button><button data-act="resetCfg">Restore defaults</button></div><div id="rpcTest" class="sm" style="margin-top:10px"></div></div>
+ <div class="card"><h3>Saved in this browser</h3><ul class="sm"><li>${nh} history scan(s)</li><li>${ns} pool swap analysis result(s)</li><li>${nl} pool(s) with live quote samples</li></ul>
+ <div class="row" style="margin-top:10px"><button data-act="clearScans">Clear scans</button><button data-act="clear">Clear live samples</button></div>
+ <div class="note" style="margin-top:16px">History and swap scans read public blockchain nodes directly from your browser. Free public RPCs limit how far back they search, so a scan can be partial. For complete results put an archive RPC you control first in the list.</div>
+ <div class="sm mut">Data loaded ${S.loadedAt?S.loadedAt.toLocaleString():'—'} from ${esc(S.source||'—')}.</div></div></div>`;
+}
+const ago=ms=>{const s=(Date.now()-ms)/1000;return s<90?'just now':dur(Math.round(s))+' ago'};
+async function testRpcs(){
+ const out=$('#rpcTest');if(!out)return;out.innerHTML='Testing…';const rows=[];
+ for(const [id,c] of Object.entries(CHAINS)){
+  const list=($('#cfgRpc'+id)?.value||'').split(/\s+/).filter(okUrl);
+  for(const u of list){const t0=performance.now();let r;try{const n=await rpcOne(u,'eth_blockNumber',[]);r=`<span class="tag g">ok</span> block ${parseInt(n,16)} · ${Math.round(performance.now()-t0)} ms`}catch(e){r=`<span class="tag r">failed</span> ${esc(e.message)}`}
+   rows.push(`<div>${c.name} · <code>${esc(u)}</code> ${r}</div>`);if($('#rpcTest'))$('#rpcTest').innerHTML=rows.join('')}
+ }
+ if(!rows.length&&$('#rpcTest'))$('#rpcTest').textContent='No RPC URLs entered.';
+}
 /* ---------- events ---------- */
 const cur=()=>S.curators.find(c=>c.id===S.sel);
 document.addEventListener('click',e=>{
@@ -723,29 +821,50 @@ document.addEventListener('click',e=>{
  else if(d.tab){S.tab=d.tab;render()}
  else if(d.open){S.sel=d.open;S.tab='print';render();scrollTo(0,0)}
  else if(d.cmp){const i=S.cmp.indexOf(d.cmp);if(i>=0)S.cmp.splice(i,1);else if(S.cmp.length<4)S.cmp.push(d.cmp);else toast('Up to 4 curators.');render()}
- else if(d.live){const i=S.liveSel.indexOf(d.live);i>=0?S.liveSel.splice(i,1):S.liveSel.push(d.live);render()}
+ else if(d.live){const i=S.liveSel.indexOf(d.live);i>=0?S.liveSel.splice(i,1):S.liveSel.push(d.live);store.set('liveSel',S.liveSel);if(!S.liveSel.length&&S.liveOn)toggleLive();else render()}
+ else if(d.act==='retry'){S.error=null;setStatus('Loading',false);render();load()}
+ else if(d.act==='saveCfg'){
+  const api_=$('#cfgApi').value.trim();if(!okUrl(api_))return toast('API URL must start with http:// or https://');
+  const rpc_={};for(const id of Object.keys(CHAINS)){rpc_[id]=$('#cfgRpc'+id).value.split(/\s+/).filter(okUrl);if(!rpc_[id].length)return toast(CHAINS[id].name+' needs at least one valid RPC URL.')}
+  const o={api:api_,apiKey:$('#cfgKey').value.trim(),refreshSeconds:Math.max(10,+$('#cfgRef').value||30),rpc:rpc_};
+  store.set('cfg',o);Object.assign(CONFIG,JSON.parse(JSON.stringify(CONFIG_DEFAULT)));applyCfg(o);
+  toast('Settings saved. Reloading data…');S.error=null;load();render();
+ }
+ else if(d.act==='resetCfg'){store.del('cfg');Object.assign(CONFIG,JSON.parse(JSON.stringify(CONFIG_DEFAULT)));toast('Defaults restored. Reloading data…');S.error=null;load();render()}
+ else if(d.act==='testRpc')testRpcs();
+ else if(d.act==='clearScans'){store.keys().filter(k=>k.startsWith('hist:')||k.startsWith('sw:')).forEach(store.del);for(const k in S.hist)S.hist[k]=null;for(const k in S.swaps)S.swaps[k]=null;S.curators.forEach(score);toast('Saved scans cleared.');render()}
  else if(d.act==='hist')scanHistory(cur());
  else if(d.act==='swaps')analyzeSwaps(cur());
  else if(d.act==='stop'&&S.busy)S.busy.stop=true;
  else if(d.act==='live')toggleLive();
  else if(d.act==='clear'){S.live={};store.set('live',{});S.curators.forEach(score);render()}
- else if(d.act==='export'){const c=cur(),blob=new Blob([JSON.stringify({curator:label(c),admins:[...c.admins],source:S.source,exportedAt:new Date().toISOString(),scores:c.ax,volatilityResponse:c.widen,history:S.hist[c.id]||null,pools:c.pools},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='curator-fingerprint.json';a.click()}
+ else if(d.act==='export'){const c=cur(),blob=new Blob([JSON.stringify({curator:label(c),admins:[...c.admins],source:S.source,exportedAt:new Date().toISOString(),scores:c.ax,volatilityResponse:c.widen,history:S.hist[c.id]||null,pools:c.pools},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='curator-fingerprint-'+label(c).replace(/[^\w.-]+/g,'_').slice(0,40)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.cur'))e.target.click()});
+addEventListener('hashchange',()=>{const t=S.tab,s=S.sel;readHash();if(S.tab!==t||S.sel!==s){if(!S.curators.find(c=>c.id===S.sel))S.sel=s;render();scrollTo(0,0)}});
+document.addEventListener('pointerdown',e=>{if(e.target.tagName==='SELECT')delete e.target.dataset.done});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'&&e.key!=='Tab')delete e.target.dataset.done;if(e.key==='Enter'&&e.target.matches('.cur'))e.target.click()});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}});
 document.addEventListener('change',async e=>{
  const t=e.target;
+ if(t.tagName==='SELECT')t.dataset.done='1';
+ if(t.id==='histRange'||t.id==='swapRange')S[t.id]=t.value;
  if(t.id==='chain'){S.chain=t.value;render()}else if(t.id==='sort'){S.sort=t.value;render()}else if(t.id==='pick'){S.sel=t.value;render()}
 
 });
 
 /* ---------- animation ---------- */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function paint(t){
- document.querySelectorAll('canvas[data-print]').forEach(cv=>{const c=S.curators.find(c=>c.id===cv.dataset.print);if(c)drawPrint(cv,c,t,false)});
- document.querySelectorAll('canvas[data-big]').forEach(f=>{const c=S.curators.find(c=>c.id===f.dataset.big);if(c)drawPrint(f,c,t,true)})
+// only canvases on screen are redrawn each frame; long curator lists stay smooth
+const onScreen=new WeakSet(),io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?onScreen.add(e.target):onScreen.delete(e.target))):null,watched=new WeakSet();
+function paint(t,all){
+ const byId=new Map(S.curators.map(c=>[c.id,c]));
+ document.querySelectorAll('canvas[data-print],canvas[data-big]').forEach(cv=>{
+  const big_=!!cv.dataset.big,c=byId.get(big_?cv.dataset.big:cv.dataset.print);if(!c)return;
+  if(io&&!watched.has(cv)){watched.add(cv);io.observe(cv);drawPrint(cv,c,t,big_);return}
+  if(all||!io||onScreen.has(cv))drawPrint(cv,c,t,big_);
+ });
 }
-addEventListener('resize',()=>{paint(0);if(still)drawSky(0)});
+addEventListener('resize',()=>{paint(0,true);if(still)drawSky(0)});
 const ptr={x:0,y:0};
 addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth-.5;ptr.y=e.clientY/innerHeight-.5;const p=e.target.closest?.('.card,.cur,.stat,.hero,.fpbox');if(!p)return;const r=p.getBoundingClientRect();p.style.setProperty('--mx',e.clientX-r.left+'px');p.style.setProperty('--my',e.clientY-r.top+'px')});
 const sky=$('#sky'),sx=sky.getContext('2d');
