@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curator Style Fingerprint · Metric pools</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fv%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236a4dff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%233320e0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23170b78%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M32%201C55%201%2063%209%2063%2032S55%2063%2032%2063%201%2055%201%2032%209%201%2032%201Z%22%20fill%3D%22url%28%23fv%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223.1%22%3E%3Cpath%20stroke%3D%22%23fff%22%20d%3D%22M13%2040C11%2022%2020%2012%2032%2012c9%200%2016%205%2018.500%2013%22/%3E%3Cpath%20stroke%3D%22%23fff%22%20d%3D%22M51.500%2032c.500%208-.500%2014-3%2019%22/%3E%3Cpath%20stroke%3D%22%237dffd4%22%20d%3D%22M19%2048c2-5%201-9%201-15%200-8%205-13%2012-13s12%205%2012%2013c0%208-1%2014-4%2020%22/%3E%3Cpath%20stroke%3D%22%23fff%22%20d%3D%22M26%2053c3-6%202-12%202-20%200-3%201.800-5%204-5s4%202%204%205c0%208-.500%2013-2.500%2019%22/%3E%3Cpath%20stroke%3D%22%23ff7a59%22%20d%3D%22M32%2035c0%204%200%207-.500%209%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0620;--panel:rgba(30,20,72,.55);--solid:#171040;--soft:rgba(140,120,255,.12);--line:rgba(160,140,255,.2);--tx:#f1eeff;--mut:#a49dd0;--blue:#8f75ff;--cy:#3ee6ff;--pk:#ff62d0;--mint:#5dffc0;--am:#ffd166;--rd:#ff7890;--disp:Sora,ui-sans-serif,system-ui,sans-serif}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{color:var(--tx);font:14px/1.55 Figtree,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden;font-variant-numeric:tabular-nums}
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none}
+.aurora{position:fixed;inset:-20%;z-index:-3;pointer-events:none;background:radial-gradient(38% 32% at 18% 22%,rgba(112,66,255,.5),transparent 70%),radial-gradient(34% 30% at 84% 30%,rgba(0,190,255,.28),transparent 70%),radial-gradient(40% 34% at 60% 88%,rgba(255,50,180,.27),transparent 70%);animation:aur 16s ease-in-out infinite alternate}
+@keyframes aur{50%{transform:translate(4%,-3%) rotate(5deg) scale(1.07)}100%{transform:translate(-4%,3%) rotate(-5deg)}}
+.floor{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;z-index:-2;pointer-events:none;overflow:hidden;perspective:320px;-webkit-mask:linear-gradient(transparent,#000 80%);mask:linear-gradient(transparent,#000 80%)}
+.floor i{position:absolute;inset:-100% 0 0;transform-origin:bottom;transform:rotateX(62deg);background:linear-gradient(rgba(143,117,255,.34) 1px,transparent 1px) 0 0/100% 54px,linear-gradient(90deg,rgba(143,117,255,.34) 1px,transparent 1px) 0 0/54px 100%;animation:run 2.4s linear infinite}
+@keyframes run{to{background-position:0 54px,0 0}}
+.ticker{height:34px;overflow:hidden;border-bottom:1px solid var(--line);background:rgba(10,6,32,.7);display:flex;align-items:center;white-space:nowrap;font-size:12px}
+.ticker div{display:flex;width:max-content;animation:tick var(--d,60s) linear infinite}
+.ticker:hover div{animation-play-state:paused}
+.ticker span{padding:0 22px;color:var(--mut);border-right:1px solid var(--line)}.ticker b{color:var(--tx);margin-right:8px}.ticker em{font-style:normal;color:var(--cy);margin-left:8px}
+@keyframes tick{to{transform:translateX(-50%)}}
+header{position:sticky;top:10px;z-index:30;max-width:1230px;margin:12px auto 0;width:calc(100% - 24px);display:flex;gap:16px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:20px;background:rgba(19,12,54,.74);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 18px 50px -28px #000}
+.brand{display:flex;gap:11px;align-items:center;font:700 14px/1.2 var(--disp)}
+.logo{position:relative;width:46px;height:46px;flex:none}
+.logo:before{content:"";position:absolute;inset:-3px;border-radius:17px;background:conic-gradient(from var(--a),var(--cy),var(--blue),var(--pk),var(--mint),var(--cy));animation:ang 4s linear infinite;filter:blur(7px);opacity:.85}
+.mark{position:relative;width:46px;height:46px;display:block}
+.mark g path{stroke-dasharray:1;animation:ink 1.4s cubic-bezier(.6,0,.2,1) backwards}
+.mark g path:nth-child(2){animation-delay:.2s}.mark g path:nth-child(3){animation-delay:.35s}.mark g path:nth-child(4){animation-delay:.5s}.mark g path:nth-child(5){animation-delay:.8s}
+@keyframes ink{from{stroke-dashoffset:1;opacity:0}15%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes ang{to{--a:360deg}}
+nav{display:flex;gap:3px;overflow-x:auto;min-width:0}
+.side-foot{display:flex;gap:9px;align-items:center}
+main.page{padding:22px 16px 90px;max-width:1230px;width:100%;margin:0 auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 13px Figtree,system-ui,sans-serif;color:var(--tx);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 15px;cursor:pointer;position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s;white-space:nowrap}
+button:hover{border-color:var(--cy);box-shadow:0 0 22px -4px rgba(62,230,255,.55);transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+button.pri,.hero .open{background:linear-gradient(100deg,#5b3df5,#a348f0 50%,#ec45b4,#5b3df5);background-size:250% 100%;border:0;color:#fff;animation:flow 5s linear infinite;box-shadow:0 8px 28px -10px #b04cf0}
+button.pri:after,.hero .open:after{content:"";position:absolute;top:0;bottom:0;width:36%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:sweep 3.4s ease infinite}
+@keyframes sweep{45%,100%{left:140%}}
+@keyframes flow{to{background-position:250% 0}}
+nav button{flex:none;background:none;border-color:transparent;color:var(--mut)}
+nav button.on{color:#fff;background:linear-gradient(110deg,rgba(91,61,245,.75),rgba(236,69,180,.5));box-shadow:0 0 24px -6px rgba(163,72,240,.9)}
+input,select{font:inherit;color:var(--tx);background:rgba(19,12,54,.8);border:1px solid var(--line);border-radius:12px;padding:10px 13px;outline:none;max-width:100%}
+input:focus,select:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(62,230,255,.15)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+h1,h2,h3{font-family:var(--disp)}
+h1{font-size:clamp(30px,3.9vw,50px);line-height:1.08;letter-spacing:-1.6px;font-weight:800;background:linear-gradient(95deg,#fff 15%,#8ff0ff 35%,#b49bff 55%,#ff8ede 72%,#fff 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow2 7s linear infinite;padding-bottom:3px}
+@keyframes flow2{to{background-position:-220% 0}}
+h2{font-size:21px;margin:34px 0 14px;letter-spacing:-.5px}h3{font-size:15px;margin-bottom:8px}
+.title{margin:8px 0 20px}.title h1{font-size:34px}
+.plate,.card,.cur,.stat{background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line)}
+.card,.cur,.stat,.plate{position:relative;--mx:50%;--my:50%}
+.card:after,.cur:after,.stat:after,.plate:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(340px circle at var(--mx) var(--my),rgba(130,110,255,.2),transparent 65%);opacity:0;transition:opacity .3s}
+.card:hover:after,.cur:hover:after,.stat:hover:after,.plate:hover:after{opacity:1}
+.hero,.fpbox{border-radius:28px;border:1px solid transparent;background:linear-gradient(150deg,rgba(38,22,100,.9),rgba(13,8,42,.92)) padding-box,conic-gradient(from var(--a),rgba(62,230,255,.9),rgba(91,61,245,.15) 25%,rgba(255,98,208,.9) 50%,rgba(91,61,245,.15) 75%,rgba(62,230,255,.9)) border-box;animation:ang 8s linear infinite;box-shadow:0 30px 90px -40px rgba(124,80,255,.95)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:8px;padding:36px;align-items:center;overflow:hidden}
+.hero p{color:#c9c2f5;margin:15px 0 22px;max-width:44ch;font-size:15px}
+.stage{position:relative;min-width:0}
+.stage:before{content:"";position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px;border-radius:50%;background:radial-gradient(circle,rgba(143,117,255,.6),transparent 68%);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.45);opacity:.65}}
+.orbit{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;border:1px dashed rgba(160,140,255,.28);animation:turn var(--t) linear infinite;pointer-events:none}
+.orbit:before,.orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--cy);box-shadow:0 0 16px 4px var(--cy);left:50%;top:-5px}
+.orbit:after{top:auto;bottom:-5px;background:var(--pk);box-shadow:0 0 16px 4px var(--pk);width:7px;height:7px}
+@keyframes turn{to{transform:rotate(360deg)}}
+#heroPrint{width:100%;height:420px;display:block;position:relative;filter:drop-shadow(0 0 7px rgba(143,117,255,.8))}
+.picks{display:flex;flex-direction:column;gap:7px}
+.picks button{display:flex;justify-content:space-between;gap:12px;text-align:left;background:rgba(255,255,255,.04)}
+.picks button.on{background:linear-gradient(100deg,rgba(62,230,255,.22),rgba(255,98,208,.2));border-color:var(--cy);box-shadow:0 0 24px -8px var(--cy)}
+.picks span:first-child{overflow:hidden;text-overflow:ellipsis}
+.hero .open{margin-top:14px;padding:12px 22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{border-radius:18px;padding:16px 18px;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--cy),var(--pk),transparent);animation:scan 3.2s linear infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.stat b{font:700 24px var(--disp);display:block;letter-spacing:-.6px;text-shadow:0 0 20px rgba(143,117,255,.9)}.stat span{color:var(--mut);font-size:12px}
+.card{border-radius:20px;padding:19px}
+.ledger{display:flex;flex-direction:column;gap:10px}
+.cur{display:grid;grid-template-columns:76px minmax(180px,1.5fr) 66px repeat(4,minmax(72px,.7fr));gap:16px;align-items:center;border-radius:20px;padding:13px 20px 13px 13px;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s}
+.cur:hover{border-color:var(--blue);transform:translateY(-3px) scale(1.006);box-shadow:0 18px 46px -20px rgba(143,117,255,1)}
+.fresh .cur{animation:enter .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*70ms)}
+@keyframes enter{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.cur canvas{width:76px;height:76px;background:radial-gradient(circle,rgba(112,76,255,.4),rgba(10,6,32,.6) 72%);border-radius:16px}
+.name{font:600 16px var(--disp);word-break:break-word;line-height:1.3}
+.addr{font-size:12px;color:var(--mut)}
+.ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;text-align:center;filter:drop-shadow(0 0 7px rgba(143,117,255,.7))}
+.ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--cy),var(--blue),var(--pk) calc(var(--v)*1%),rgba(160,140,255,.16) 0);-webkit-mask:radial-gradient(closest-side,transparent 76%,#000 78%);mask:radial-gradient(closest-side,transparent 76%,#000 78%)}
+.ring b{font:700 17px/1 var(--disp)}.ring small{display:block;font:500 10px Figtree,sans-serif;color:var(--mut)}
+.m{font-size:12px;color:var(--mut)}.m b{display:block;color:var(--tx);font-size:15px}
+@media(max-width:1180px){.cur{grid-template-columns:76px minmax(0,1fr) 66px}.cur .m{display:none}}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--mut);border:1px solid var(--line);white-space:nowrap}
+.g{color:var(--mint);border-color:rgba(93,255,192,.4)}.y{color:var(--am);border-color:rgba(255,209,102,.4)}.r{color:var(--rd);border-color:rgba(255,120,144,.5)}.c{color:var(--cy);border-color:rgba(62,230,255,.35)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:1000px){.two,.hero{grid-template-columns:minmax(0,1fr)}}
+.fpbox{padding:16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#fp{width:100%;aspect-ratio:1;max-height:540px;display:block;filter:drop-shadow(0 0 7px rgba(143,117,255,.75))}
+.axis{margin:12px 0}.axis .h{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.bar{height:8px;border-radius:9px;background:var(--soft);margin:6px 0}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cy),var(--blue),var(--pk),var(--cy));background-size:250% 100%;box-shadow:0 0 14px rgba(143,117,255,.85);animation:grow 1.1s cubic-bezier(.2,.8,.2,1),flow 4s linear infinite}
+@keyframes grow{from{width:0}}
+.mut{color:var(--mut)}.sm{font-size:12px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:12px}
+.verdict{font:600 18px/1.3 var(--disp);margin:8px 0;letter-spacing:-.4px;overflow-wrap:anywhere}
+.tw{overflow-x:auto;padding:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px;background:var(--soft)}
+tr:hover td{background-color:rgba(143,117,255,.08)}
+td.n,th.n{text-align:right}
+a{color:var(--cy);text-decoration:none}a:hover{text-decoration:underline}
+.note{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:13px}
+.err{background:rgba(255,120,144,.12);border-color:rgba(255,120,144,.45)}
+.prog{height:7px;background:var(--soft);border-radius:9px;margin:12px 0;overflow:hidden}.prog i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--cy) 0 10px,var(--blue) 10px 14px);box-shadow:0 0 14px var(--cy);transition:width .3s}
+.sk{height:104px;border-radius:20px;margin-top:10px;background:linear-gradient(100deg,rgba(30,20,72,.6) 30%,rgba(120,90,255,.35) 50%,rgba(30,20,72,.6) 70%);background-size:200%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200%}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#837da8;margin-right:6px}
+.dot.live{background:var(--mint);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(93,255,192,.65)}100%{box-shadow:0 0 0 9px rgba(93,255,192,0)}}
+.chip.on{border-color:var(--cy);background:rgba(62,230,255,.15)}
+svg text{fill:var(--mut);font-size:11px}
+.radar polygon{transform-origin:260px 190px;animation:pop .9s cubic-bezier(.2,.9,.2,1) backwards}
+@keyframes pop{from{transform:scale(.15) rotate(-35deg);opacity:0}}
+.spark{width:130px;height:30px;vertical-align:middle;filter:drop-shadow(0 0 4px var(--cy))}
+code{font-size:12px;background:var(--soft);padding:1px 5px;border-radius:5px;word-break:break-all}
+li{margin:5px 0 5px 18px}
+#toast{position:fixed;right:18px;bottom:18px;max-width:380px;z-index:50}
+#toast div{margin-top:8px;background:var(--solid);animation:enter .35s}
+.quiet .view,.quiet .bar i,.quiet .radar polygon{animation:none!important}
+@media(max-width:980px){header{position:static;flex-wrap:wrap}nav{order:3;width:100%}}
+@media(max-width:640px){.hero{padding:22px 16px}#heroPrint{height:330px}.orbit{display:none}.cur{gap:10px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="floor"><i></i></div><canvas id="sky"></canvas>
+<div class="ticker" id="ticker" aria-hidden="true"><div></div></div>
+<header>
+ <div class="brand"><div class="logo"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a4dff"/><stop offset=".55" stop-color="#3320e0"/><stop offset="1" stop-color="#170b78"/></linearGradient></defs><path d="M32 1C55 1 63 9 63 32S55 63 32 63 1 55 1 32 9 1 32 1Z" fill="url(#lg)"/><g fill="none" stroke-linecap="round" stroke-width="3.1"><path pathLength="1" stroke="#fff" d="M13 40C11 22 20 12 32 12c9 0 16 5 18.500 13"/><path pathLength="1" stroke="#fff" d="M51.500 32c.500 8-.500 14-3 19"/><path pathLength="1" stroke="#7dffd4" d="M19 48c2-5 1-9 1-15 0-8 5-13 12-13s12 5 12 13c0 8-1 14-4 20"/><path pathLength="1" stroke="#fff" d="M26 53c3-6 2-12 2-20 0-3 1.800-5 4-5s4 2 4 5c0 8-.500 13-2.500 19"/><path pathLength="1" stroke="#ff7a59" d="M32 35c0 4 0 7-.500 9"/></g></svg></div><div>Curator<br>Fingerprint</div></div>
+ <nav id="nav" aria-label="Sections"></nav>
+ <div class="side-foot"><span class="tag" id="status"><span class="dot"></span>Connecting</span></div>
+</header>
+<main class="page">
+ <div id="hero"></div>
+ <div id="alert"></div>
+ <div id="main"></div>
+</main>
+<div id="toast"></div>
+<script>
+"use strict";
+/* =================== CONFIGURATION: edit here =================== */
+const CONFIG={
+ api:'https://api.metric.xyz',   // Metric API base URL (or your own proxy)
+ refreshSeconds:30,              // pool and curator data reloads automatically
+ apiKey:'',                      // optional Trading API key. Anyone who gets this file can read it.
+ rpc:{                           // tried in order; put your own archive RPC first for reliable history
+  1:['https://rpc.mevblocker.io','https://eth.drpc.org','https://ethereum-rpc.publicnode.com','https://eth.merkle.io'],
+  56:['https://bsc.drpc.org','https://bsc-rpc.publicnode.com'],
+  4663:['https://rpc.mainnet.chain.robinhood.com']
+ }
+};
+/* ================================================================ */
+const T={"byHash":{"0x36b4418938fe7b0f819d6ff15910ca560cd1ed2fa2fa7a51001466eca72e4c2b":"PoolAdminSpreadFeeUpdated","0x110b2812e3325bbd56817daf5318c78706a5b35a1ac8fcb6a265748a719971d9":"PoolAdminNotionalFeeUpdated","0x838f2a3cea9a48f7f30e5d2c5f9c64397184023475a40ef34a42d42f359b4a01":"PoolAdminFeeDestinationUpdated","0x130fa0622ed4c6fb84b0b778d78a5affd2cd2e45d9a61729997fbf94a01ead8a":"PoolAdminTransferred","0xb6f911f9f2e88b2670c93e17d659c74e474f9317137f035b858f7ad492c75cd7":"PoolAdminTransferProposed","0x2a2e13a2a79c3a577ffa7f5ecd943b582389107e034091f8164e88d19c22e7a2":"PoolPriceProviderChangeProposed","0x54fb41e5e9b858471fb295860a83459dc818a14ca34dfe469c53b4c8ba56afdf":"PoolPriceProviderUpdated","0xd70b5166926425083b37f7edcb01ace694743874f6156a1aea6c087a2d45058e":"PoolBidAskRefAsymmetryUpdated","0x2a1317b5b5812150d82fa4b2e5ae289f62be0c42a042edbdc69b978673746a47":"BinAdditionalFeesUpdated","0xd708418b295fcf080d236d5143d7d3a9e9694be43c2dedb73a16196b08daac56":"PauseLevelUpdated","0xa828f1edfbd0e0fcfe2da1ab74f02f00a43f2e66cce7e71e2e27866826d70cb1":"SpreadMultipliersSet","0xcc438be69ef69921558db9ebeb93214b253749c58f044dde6a8924bc53749351":"MaxStalenessSet","0x8365cc3fadd9bce63f8a7ea3fdf8890053a3832590767c86ad4d36499d96c712":"ConfidenceParamSet","0x4c8947d84ec5b72893956872efb0653c066b1b7895c0cb617c7679ee0fd1efff":"SourceSet","0xd2e53b0e07644b7b1454e645a64593008c5da66498cc760cb20c630258dad0c9":"OracleStopLossDrawdownProposed","0x8942aa69c176af7d7f2e28df8e89991cf1f27e8896932450f634aeb6bb2dc023":"OracleStopLossDrawdownSet","0x078e09a5b4e124dd27f7d30d976b11b2181c0a5a62dc4d726f6787589aac6d9c":"OracleStopLossDecaySet","0x7bcc930436e7b5dad5fdda2e4775dee0f8650a8fcf4fd63dd19b29d025fc1926":"OracleStopLossTimelockSet","0xaf8eb7a2e1d3ad13311d944f68d4d4a6511a1d0b5c40235618264c03f2b47c4d":"OracleStopLossHighWatermarkUpdated","0x645f7eb5a7ed23aa303c311d2a183c8971c6fbecb053cb99b5c0286b9dab6767":"MaxChangePerBlockSet","0xcd1c86d213d4516ed1fe6179a1e5a713705492750a768a0cdb3f942320ebf9f5":"AllowedToDepositSet","0x62094f7c0dab0903ca5fe386e5bf980da8418a1fd82056455d2b4d0683d475aa":"AllowAllDepositorsSet","0x4b36a0ddce54edb36597ee7d496df06c53fe875aba9d7257534a38d5177899aa":"PoolCreated","0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e":"Swap"},"byName":{"PoolAdminSpreadFeeUpdated":"0x36b4418938fe7b0f819d6ff15910ca560cd1ed2fa2fa7a51001466eca72e4c2b","PoolAdminNotionalFeeUpdated":"0x110b2812e3325bbd56817daf5318c78706a5b35a1ac8fcb6a265748a719971d9","PoolAdminFeeDestinationUpdated":"0x838f2a3cea9a48f7f30e5d2c5f9c64397184023475a40ef34a42d42f359b4a01","PoolAdminTransferred":"0x130fa0622ed4c6fb84b0b778d78a5affd2cd2e45d9a61729997fbf94a01ead8a","PoolAdminTransferProposed":"0xb6f911f9f2e88b2670c93e17d659c74e474f9317137f035b858f7ad492c75cd7","PoolPriceProviderChangeProposed":"0x2a2e13a2a79c3a577ffa7f5ecd943b582389107e034091f8164e88d19c22e7a2","PoolPriceProviderUpdated":"0x54fb41e5e9b858471fb295860a83459dc818a14ca34dfe469c53b4c8ba56afdf","PoolBidAskRefAsymmetryUpdated":"0xd70b5166926425083b37f7edcb01ace694743874f6156a1aea6c087a2d45058e","BinAdditionalFeesUpdated":"0x2a1317b5b5812150d82fa4b2e5ae289f62be0c42a042edbdc69b978673746a47","PauseLevelUpdated":"0xd708418b295fcf080d236d5143d7d3a9e9694be43c2dedb73a16196b08daac56","SpreadMultipliersSet":"0xa828f1edfbd0e0fcfe2da1ab74f02f00a43f2e66cce7e71e2e27866826d70cb1","MaxStalenessSet":"0xcc438be69ef69921558db9ebeb93214b253749c58f044dde6a8924bc53749351","ConfidenceParamSet":"0x8365cc3fadd9bce63f8a7ea3fdf8890053a3832590767c86ad4d36499d96c712","SourceSet":"0x4c8947d84ec5b72893956872efb0653c066b1b7895c0cb617c7679ee0fd1efff","OracleStopLossDrawdownProposed":"0xd2e53b0e07644b7b1454e645a64593008c5da66498cc760cb20c630258dad0c9","OracleStopLossDrawdownSet":"0x8942aa69c176af7d7f2e28df8e89991cf1f27e8896932450f634aeb6bb2dc023","OracleStopLossDecaySet":"0x078e09a5b4e124dd27f7d30d976b11b2181c0a5a62dc4d726f6787589aac6d9c","OracleStopLossTimelockSet":"0x7bcc930436e7b5dad5fdda2e4775dee0f8650a8fcf4fd63dd19b29d025fc1926","OracleStopLossHighWatermarkUpdated":"0xaf8eb7a2e1d3ad13311d944f68d4d4a6511a1d0b5c40235618264c03f2b47c4d","MaxChangePerBlockSet":"0x645f7eb5a7ed23aa303c311d2a183c8971c6fbecb053cb99b5c0286b9dab6767","AllowedToDepositSet":"0xcd1c86d213d4516ed1fe6179a1e5a713705492750a768a0cdb3f942320ebf9f5","AllowAllDepositorsSet":"0x62094f7c0dab0903ca5fe386e5bf980da8418a1fd82056455d2b4d0683d475aa","PoolCreated":"0x4b36a0ddce54edb36597ee7d496df06c53fe875aba9d7257534a38d5177899aa","Swap":"0x9734819749a91fc3be03ea83205f924ee08479bd3f0da48efc91d94d050cac1e"}};
+const CHAINS={
+ 1:{name:'Ethereum',keys:['ethereum','eth','mainnet'],bt:12,explorer:'https://etherscan.io'},
+ 56:{name:'BNB Chain',keys:['bsc','bnb','binance'],bt:.45,explorer:'https://bscscan.com'},
+ 4663:{name:'Robinhood',keys:['robinhood'],bt:.1,explorer:'https://robinhoodchain.blockscout.com'}
+};
+const AXES=[
+ {k:'fee',n:'Fee fairness',d:'Lower curator share and fewer LP-adverse fee moves score higher'},
+ {k:'vol',n:'Volatility defense',d:'Effective spread widening when the market is volatile'},
+ {k:'lag',n:'Stale-feed caution',d:'Shorter accepted price age scores higher'},
+ {k:'prot',n:'LP safeguards',d:'Stop-loss, velocity guard, locked pricing, verification'},
+ {k:'calm',n:'Predictability',d:'Fewer onchain setting changes score higher'},
+ {k:'out',n:'LP outcome',d:'7-day markout APR at the 5-minute horizon'}
+];
+const MAXU128=(1n<<128n)-1n;
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('csf:'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('csf:'+k,JSON.stringify(v))}catch{}}};
+const S={pools:[],curators:[],tab:'curators',sel:null,cmp:[],q:'',chain:'all',sort:'align',
+ hist:{},swaps:{},live:store.get('live',{}),liveOn:false,liveSel:[],loading:true,error:null,source:'',loadedAt:null,busy:null};
+
+/* ---------- utils ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
+const low=a=>String(a||'').toLowerCase();
+const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+const num=v=>v===null||v===undefined||v===''?null:Number(v);
+const usd=v=>v==null||!isFinite(v)?'—':(v<0?'-':'')+'$'+Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(Math.abs(v));
+const fx=(v,d=2)=>v==null||!isFinite(v)?'—':Number(v).toFixed(d);
+const pct=(v,d=2)=>v==null?'—':fx(v*100,d)+'%';
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const wavg=arr=>{const a=arr.filter(x=>x[0]!=null&&isFinite(x[0]));if(!a.length)return null;let w=a.reduce((s,x)=>s+x[1],0);return w>0?a.reduce((s,x)=>s+x[0]*x[1],0)/w:a.reduce((s,x)=>s+x[0],0)/a.length};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const dur=s=>s==null?'—':s>=2**53?'never':s<120?s+'s':s<7200?Math.round(s/60)+'m':s<172800?fx(s/3600,1)+'h':fx(s/86400,1)+'d';
+function toast(m){const d=document.createElement('div');d.className='card sm';d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),5500)}
+const txLink=(c,h)=>`<a href="${CHAINS[c].explorer}/tx/${esc(h)}" target="_blank" rel="noopener">${short(h)}</a>`;
+const adLink=(c,a)=>`<a href="${CHAINS[c].explorer}/address/${esc(a)}" target="_blank" rel="noopener">${short(a)}</a>`;
+
+/* ---------- Metric API ---------- */
+async function api(path,opts={},tries=3){
+ const h={...(opts.headers||{})};if(CONFIG.apiKey)h.Authorization='Bearer '+CONFIG.apiKey;
+ for(let i=0;;i++){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
+  try{
+   const r=await fetch(CONFIG.api.replace(/\/$/,'')+path,{...opts,headers:h,signal:ctl.signal});
+   if((r.status===429||r.status>=500)&&i<tries-1){await sleep(1000*(Number(r.headers.get('Retry-After'))||i+1));continue}
+   if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));
+   return await r.json();
+  }catch(e){if(i>=tries-1)throw e;await sleep(700*(i+1))}finally{clearTimeout(t)}
+ }
+}
+async function chainPools(id){
+ let off=0,out=[];
+ for(let p=0;p<20;p++){
+  const j=await api(`/public/v1/evm/${id}/metadata?count=500&offset=${off}&include24h=true`);
+  out.push(...(j.data||[]).map(x=>({...x,cid:+id})));
+  if(j.nextOffset==null)break;off=j.nextOffset;
+ }
+ return out;
+}
+let loadTimer=null,fetching=false,lastTry=0;
+const clock=d=>d.toLocaleTimeString('en-GB');
+// first call shows the loading state; later calls update in place and keep the last good data on failure
+async function load(){
+ if(fetching)return;fetching=true;lastTry=Date.now();clearTimeout(loadTimer);
+ const first=!S.pools.length;
+ if(first&&!S.error)setStatus('Loading',false);
+ const ids=Object.keys(CHAINS),res=await Promise.allSettled(ids.map(chainPools));
+ const pools=[],fails=[],old=[];
+ res.forEach((r,i)=>{if(r.status==='fulfilled')pools.push(...r.value);else{fails.push(CHAINS[ids[i]].name+': '+r.reason.message);old.push(...S.pools.filter(p=>p.cid===+ids[i]))}});
+ fetching=false;
+ // never swap data under a running scan
+ if(S.busy){schedule(5);return}
+ S.loading=false;
+ if(pools.length){
+  ingest(pools.concat(old),'Live Metric API');S.error=fails.length?{partial:fails}:null;
+  setStatus(`${fails.length?'Partly updated':'Live'} · ${clock(S.loadedAt)}`,true);refreshView(first);
+ }else if(S.pools.length){S.error={stale:fails};setStatus(`Update failed · data from ${clock(S.loadedAt)}`,false);refreshView(false)}
+ else{S.error={fatal:fails.length?fails:['The API returned no pools.']};setStatus('Offline · retrying',false);render()}
+ schedule(S.pools.length?CONFIG.refreshSeconds:15);
+}
+function schedule(sec){clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(document.hidden)schedule(sec);else load()},sec*1000)}
+function refreshView(first){
+ const a=document.activeElement;
+ // an open dropdown would close if the page were redrawn now; the next cycle catches up
+ if(!first&&a?.tagName==='SELECT')return;
+ const key=['open','feat','cmp','live','tab','act'].find(k=>a?.dataset?.[k]),sel=key?`[data-${key}="${CSS.escape(a.dataset[key])}"]`:null;
+ const left=[...document.querySelectorAll('.tw')].map(e=>e.scrollLeft);
+ $('#main').classList.toggle('quiet',!first);
+ render();
+ document.querySelectorAll('.tw').forEach((e,i)=>e.scrollLeft=left[i]||0);
+ if(sel)document.querySelector(sel)?.focus({preventScroll:true});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastTry>CONFIG.refreshSeconds*1000)load()});
+function setStatus(t,live){$('#status').innerHTML=`<span class="dot ${live?'live':''}"></span>${esc(t)}`}
+function ingest(pools,source){
+ S.pools=pools;S.source=source;S.loadedAt=new Date();
+ const m=new Map();
+ for(const p of pools){
+  if(!p.admin)continue;
+  const name=p.verifiedAdmin&&p.adminUsername?p.adminUsername:null,id=name?'u-'+low(name):low(p.admin);
+  if(!m.has(id))m.set(id,{id,name:p.adminUsername||null,verified:false,admins:new Set(),pools:[]});
+  const c=m.get(id);c.pools.push(p);c.admins.add(p.admin);c.verified=c.verified||!!p.verifiedAdmin;
+ }
+ S.curators=[...m.values()];S.curators.forEach(score);
+ if(!S.curators.find(c=>c.id===S.sel))S.sel=[...S.curators].sort((a,b)=>b.tvl-a.tvl)[0]?.id||null;
+ S.cmp=S.cmp.filter(i=>S.curators.some(c=>c.id===i));
+ if(!S.cmp.length)S.cmp=[...S.curators].sort((a,b)=>b.tvl-a.tvl).slice(0,3).map(c=>c.id);
+}
+
+/* ---------- scoring ---------- */
+const label=c=>c.name||short([...c.admins][0]);
+const tvlOf=p=>num(p.tvlFiat)||0;
+function maxStale(p){const d=p.priceProviderDetails;if(!d)return null;const v=[num(d.baseMaxStaleness)];if(num(d.quoteMaxStaleness)!=null&&d.feedMode==='synthetic')v.push(num(d.quoteMaxStaleness));let x=v.filter(n=>n!=null);if(!x.length&&num(d.maxRefStaleness)!=null)x=[num(d.maxRefStaleness)];return x.length?Math.max(...x):null}
+function safeguards(p){
+ const e=p.extensionDetails||{};let s=0;
+ const dd=num(e.stopLoss?.drawdownE6);if(dd!=null&&dd>0&&dd<1e6)s+=20+20*(1-Math.min(dd/2e5,1));
+ if(num(e.priceVelocity?.maxChangePerBlockE18)>0)s+=20;
+ if(p.lockedPricing)s+=25;
+ if(p.verifiedAdmin)s+=15;
+ return s;
+}
+function events(c){const h=S.hist[c.id];return h?h.events:[]}
+function score(c){
+ const P=c.pools,w=f=>wavg(P.map(p=>[f(p),tvlOf(p)]));
+ c.tvl=P.reduce((s,p)=>s+tvlOf(p),0);
+ c.vol7=P.reduce((s,p)=>s+(num(p.volumeByWindow?.['7d'])||0),0);
+ c.chains=[...new Set(P.map(p=>p.cid))];
+ c.share=w(p=>num(p.spreadAdminFeeE6)==null?null:p.spreadAdminFeeE6/1e6);
+ c.notional=w(p=>num(p.adminNotionalFeeE8)==null?null:p.adminNotionalFeeE8/1e8);
+ c.stale=w(maxStale);
+ c.markout=wavg(P.map(p=>[num(p.markoutByWindow?.['7d']?.byHorizon?.['5m']?.aprBps),num(p.volumeByWindow?.['7d'])||0]));
+ c.locked=P.filter(p=>p.lockedPricing).length;
+ c.stop=P.filter(p=>p.extensionDetails?.stopLoss).length;
+ c.healthy=P.filter(p=>p.priceProviderStatus==='healthy'&&!p.pauseLevel).length;
+ const h=S.hist[c.id],ev=events(c),a={};
+ c.adverseFee=ev.filter(e=>e.cat==='fee'&&e.dir==='adverse').length;
+ c.friendlyFee=ev.filter(e=>e.cat==='fee'&&e.dir==='friendly').length;
+ a.fee=c.share==null?null:clamp(100*(1-Math.min(c.share/.3,1))-(c.notional>0?10:0)-15*c.adverseFee);
+ a.lag=c.stale==null?null:clamp(100*(1-Math.min(Math.log1p(c.stale)/Math.log1p(3600),1))-10*ev.filter(e=>e.cat==='stale'&&e.dir==='adverse').length);
+ a.prot=clamp(w(safeguards)??0);
+ a.out=c.markout==null?null:50+50*Math.tanh(c.markout/2000);
+ if(h&&h.complete){const days=Math.max(h.days,7),n=ev.filter(e=>e.cat!=='info'&&!e.initial).length;c.rate=n/P.length/days*30;a.calm=100*Math.exp(-c.rate/5)}else{c.rate=null;a.calm=null}
+ c.widen=widening(c);
+ a.vol=c.widen?clamp(50+50*Math.log2(Math.max(c.widen.ratio,.01))):null;
+ c.ax=a;
+ const known=AXES.map(x=>a[x.k]).filter(v=>v!=null);
+ c.known=known.length;c.align=known.length?known.reduce((s,v)=>s+v,0)/known.length:null;
+ c.arch=archetype(c);
+}
+function archetype(c){
+ const a=c.ax,t=[];
+ if(c.widen)t.push(c.widen.ratio>1.15?'Spread Widener':c.widen.ratio<.87?'Spread Tightener':'Steady Quoter');
+ if(a.prot>=70)t.push('Guardian');else if(a.prot<30)t.push('Minimal Guardrails');
+ if(c.share!=null)t.push(c.share===0?'Zero-Cut':c.share<=.07?'Lean Fee':c.share>=.15?'Premium Fee':'Mid Fee');
+ if(c.stale!=null)t.push(c.stale<=30?'Strict Freshness':c.stale>300?'Stale Tolerant':'Moderate Freshness');
+ if(c.rate!=null)t.push(c.rate<1?'Hands-off':c.rate>8?'Active Tuner':'Occasional Tuner');
+ return t;
+}
+function similarity(a,b){const k=AXES.map(x=>x.k).filter(k=>a.ax[k]!=null&&b.ax[k]!=null);if(k.length<3)return null;return 100-Math.sqrt(k.reduce((s,k)=>s+(a.ax[k]-b.ax[k])**2,0)/k.length)}
+
+/* ---------- volatility response ---------- */
+// pairs: {t, hs (half spread, bps), mid, key}
+function ratioFrom(pairs,bucketSec,minPer){
+ const g={};for(const x of pairs)(g[x.key+':'+Math.floor(x.t/bucketSec)]??=[]).push(x);
+ const per={};
+ for(const [k,v] of Object.entries(g)){
+  if(v.length<minPer)continue;v.sort((a,b)=>a.t-b.t);let s=0;for(let i=1;i<v.length;i++)s+=Math.log(v[i].mid/v[i-1].mid)**2;
+  (per[k.split(':')[0]]??=[]).push({vol:Math.sqrt(s)*1e4,hs:median(v.map(x=>x.hs))});
+ }
+ const res=[];
+ for(const b of Object.values(per)){
+  if(b.length<6)continue;b.sort((a,b)=>a.vol-b.vol);const n=Math.floor(b.length/3);
+  const calm=median(b.slice(0,n).map(x=>x.hs)),wild=median(b.slice(-n).map(x=>x.hs));
+  if(calm>0&&wild!=null&&b.at(-1).vol>b[0].vol)res.push({ratio:wild/calm,calm,wild,n:b.length});
+ }
+ if(!res.length)return null;
+ const m=f=>wavg(res.map(r=>[f(r),r.n]));
+ return{ratio:m(r=>r.ratio),calm:m(r=>r.calm),wild:m(r=>r.wild),buckets:res.reduce((s,r)=>s+r.n,0),pools:res.length};
+}
+const pkey=p=>p.cid+'-'+low(p.poolAddress);
+function widening(c){
+ let pairs=[];for(const p of c.pools){const s=S.swaps[pkey(p)];if(s)pairs=pairs.concat(s.pairs)}
+ let r=ratioFrom(pairs,3600,4);if(r)return{...r,src:'onchain swaps'};
+ pairs=[];for(const p of c.pools)for(const x of S.live[pkey(p)]||[])if(x.hs!=null&&x.st==='healthy')pairs.push({t:x.t,hs:x.hs,mid:x.mid,key:pkey(p)});
+ r=ratioFrom(pairs,300,5);return r?{...r,src:'live API samples'}:null;
+}
+
+/* ---------- RPC ---------- */
+const rpcList=id=>CONFIG.rpc[id];
+async function rpcOne(url,method,params){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),15000);
+ try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:ctl.signal});
+  const j=await r.json();if(j.error||j.result===undefined||j.result===null)throw new Error(j.error?.message||'empty RPC response');return j.result}finally{clearTimeout(t)}
+}
+async function rpc(id,method,params){let err;for(const u of rpcList(id)){try{return await rpcOne(u,method,params)}catch(e){err=e}}throw new Error(CHAINS[id].name+' RPC failed: '+err.message)}
+const hx=n=>'0x'+Math.floor(n).toString(16);
+// newest-first adaptive scan; reports how far back it really got
+async function scanLogs(id,filter,from,to,onProg){
+ const urls=rpcList(id);let hi=to,span=Math.min(to-from+1,id===1?100000:200000),logs=[],req=0,u=0,fails=0,last='';
+ while(hi>=from){
+  if(S.busy?.stop){last='stopped by user';break}
+  if(req>=700){last='request budget reached';break}
+  const lo=Math.max(from,hi-span+1);req++;
+  try{
+   const r=await rpcOne(urls[u],'eth_getLogs',[{...filter,fromBlock:hx(lo),toBlock:hx(hi)}]);
+   logs.push(...r);hi=lo-1;fails=0;span=Math.min(span*2,500000);onProg?.((to-hi)/(to-from+1),logs.length);
+  }catch(e){
+   last=e.message;fails++;u=(u+1)%urls.length;
+   if(fails%urls.length===0){if(span>200)span=Math.floor(span/5);else await sleep(900)}
+   if(fails>urls.length*8)break;
+   await sleep(120);
+  }
+ }
+ return{logs,reached:hi+1,complete:hi<from,error:hi<from?'':last};
+}
+async function headInfo(id){const b=await rpc(id,'eth_getBlockByNumber',['latest',false]);const n=+b.number,t=+b.timestamp;const back=Math.max(1,n-5000);const o=await rpc(id,'eth_getBlockByNumber',[hx(back),false]);return{n,t,bt:(t-+o.timestamp)/(n-back)||CHAINS[id].bt}}
+
+/* ---------- ABI decoding ---------- */
+const words=d=>(d.slice(2).match(/.{64}/g)||[]);
+const big=w=>BigInt('0x'+(w||'0'));
+const n_=w=>Number(big(w));
+const addr=w=>'0x'+w.slice(-40);
+const signed=(v,bits)=>BigInt.asIntN(bits,v);
+function arr(w,idx){const o=n_(w[idx])/32,len=n_(w[o]);return w.slice(o+1,o+1+len)}
+function decodeHistory(c,cid,logs,head,pools){
+ const byPool=new Map(pools.map(p=>[low(p.poolAddress),p]));
+ const factories=new Set(pools.map(p=>low(p.poolFactoryAddress)));
+ const byProv=new Map(),byExt=new Set();
+ for(const p of pools){const k=low(p.priceProviderAddress);if(!byProv.has(k))byProv.set(k,[]);byProv.get(k).push(p);(p.extensions||[]).forEach(e=>byExt.add(low(e)))}
+ logs.sort((a,b)=>(+a.blockNumber-+b.blockNumber)||(+a.logIndex-+b.logIndex));
+ const st={},out=[];
+ for(const l of logs){
+  const t0=l.topics[0],name=T.byHash[t0];if(!name||name==='Swap')continue;
+  const w=words(l.data),a=low(l.address),t1=l.topics[1]?low(addr(l.topics[1])):null;
+  let targets=[],cat='info',title='',dir='neutral',initial=false;
+  const base={cid,block:+l.blockNumber,tx:l.transactionHash,ts:l.blockTimestamp?+l.blockTimestamp:head.t-(head.n-+l.blockNumber)*head.bt,exact:!!l.blockTimestamp};
+  const track=(key,val)=>{const prev=st[key];st[key]=val;return prev};
+  if(name==='SpreadMultipliersSet'||name==='MaxStalenessSet'||name==='ConfidenceParamSet'||name==='SourceSet'){
+   targets=byProv.get(a)||[];if(!targets.length)continue;
+   if(name==='SourceSet'){const s=addr(l.topics[1]);const prev=track(a+'src',s);cat='spread';initial=prev===undefined&&/^0x0{40}$/.test(s);if(initial)cat='info';title=`Quote source ${/^0x0{40}$/.test(s)?'set to reference mode':'set to '+short(s)}`}
+   else if(name==='ConfidenceParamSet'){const v=n_(l.topics[1]?l.topics[1].slice(2):w[0]),prev=track(a+'conf',v);cat='spread';dir=prev===undefined?'unknown':v>prev?'wider':v<prev?'tighter':'neutral';title=`Confidence parameter ${prev===undefined?'':prev+' → '}${v}`}
+   else{const v=[Number(big(w[0])),Number(big(w[1]))],prev=track(a+name,v);
+    const d=prev===undefined?null:(v[0]+v[1])-(prev[0]+prev[1]);
+    if(name==='SpreadMultipliersSet'){cat='spread';dir=d==null?'unknown':d>0?'wider':d<0?'tighter':'neutral';const f=x=>x.map(y=>fx(y/1e18)+'×').join(' / ');title=`Spread multipliers ${prev?f(prev)+' → ':''}${f(v)}`}
+    else{cat='stale';dir=d==null?'unknown':d>0?'adverse':d<0?'friendly':'neutral';title=`Max price age ${prev?prev.join('s / ')+'s → ':''}${v.join('s / ')}s`}
+    if(prev&&d===0)continue;
+   }
+  }else if(factories.has(a)){
+   const p=byPool.get(t1);if(!p)continue;targets=[p];
+   if(name==='PoolCreated'){
+    const share=n_(w[17]),notl=n_(w[18]);st[t1+'share']=share;st[t1+'notl']=notl;
+    const bins=(list,sign)=>list.forEach((x,i)=>{const v=big(x);for(let j=0;j<5;j++){const q=v>>BigInt(j*48),k=i*5+j;st[t1+'bin'+(sign>0?k:-k-1)]=[Number((q>>16n)&0xffffn),Number((q>>32n)&0xffffn)]}});
+    try{bins(arr(w,21),1);bins(arr(w,22),-1)}catch{}
+    title=`Pool created · curator share ${fx(share/1e4)}%`;
+   }else if(name==='PoolAdminSpreadFeeUpdated'||name==='PoolAdminNotionalFeeUpdated'){
+    const s=name==='PoolAdminSpreadFeeUpdated',v=n_(w[0]),prev=track(t1+(s?'share':'notl'),v);if(prev===v)continue;cat='fee';
+    dir=prev===undefined?'unknown':v>prev?'adverse':'friendly';const f=x=>fx(x/(s?1e4:1e6),s?2:4)+'%';title=`Curator ${s?'spread share':'notional fee'} ${prev===undefined?'':f(prev)+' → '}${f(v)}`;
+   }else if(name==='PoolPriceProviderChangeProposed'){cat='provider';title=`Price provider change proposed → ${short(addr(l.topics[3]||w[0]))}`}
+   else if(name==='PoolPriceProviderUpdated'){cat='provider';title=`Price provider switched → ${short(addr(l.topics[2]||w[0]))}`}
+   else if(name==='PoolAdminTransferred'){cat='admin';title='Pool admin transferred'}
+   else if(name==='PoolAdminTransferProposed'){cat='admin';title='Pool admin transfer proposed'}
+   else if(name==='PoolAdminFeeDestinationUpdated'){title='Curator fee destination changed'}
+   else if(name==='PoolBidAskRefAsymmetryUpdated'){cat='spread';title=`Bid/ask asymmetry bound set to ${n_(w[0])}`}
+   else continue;
+  }else if(byPool.has(a)){
+   targets=[byPool.get(a)];
+   if(name==='BinAdditionalFeesUpdated'){const bin=Number(signed(big(l.topics[1].slice(2)),16)),v=[n_(w[0]),n_(w[1])],prev=track(a+'bin'+bin,v);cat='binfee';const d=prev===undefined?null:v[0]+v[1]-prev[0]-prev[1];dir=d==null?'unknown':d>0?'wider':d<0?'tighter':'neutral';if(d===0&&prev[0]===v[0])continue;const f=x=>`buy ${fx(x[0]/100,2)} / sell ${fx(x[1]/100,2)} bps`;title=`Bin ${bin} extra fee ${prev?f(prev)+' → ':''}${f(v)}`}
+   else if(name==='PauseLevelUpdated'){cat='pause';title=`Pause level ${n_(w[0])} → ${n_(w[1])}`}
+   else continue;
+  }else if(byExt.has(a)){
+   const p=byPool.get(t1);if(!p)continue;targets=[p];
+   if(name==='OracleStopLossDrawdownSet'){const v=n_(w[0]),prev=track(t1+'dd',v);cat='guard';initial=prev===undefined;if(initial)cat='info';dir=prev===undefined?'neutral':v>prev?'adverse':'friendly';title=`Stop-loss drawdown ${prev===undefined?'':fx(prev/1e4)+'% → '}${fx(v/1e4)}%`}
+   else if(name==='MaxChangePerBlockSet'){const v=n_(w[0]),prev=track(t1+'vel',v);cat='guard';initial=prev===undefined;if(initial)cat='info';title=`Velocity guard max change ${fx(v/1e16,4)}% (base)`}
+   else if(name.startsWith('OracleStopLoss')){cat='guard';title=name.replace('OracleStopLoss','Stop-loss ').replace(/([a-z])([A-Z])/g,'$1 $2')}
+   else if(name.startsWith('Allow')){title='Deposit allowlist changed'}
+   else continue;
+  }else continue;
+  // creation-block setup calls are configuration, not behavior
+  if(targets.length&&targets.every(p=>base.block<=p.createdBlockNumber)){initial=true;cat='info'}
+  out.push({...base,cat,title,dir,initial,pool:targets.map(p=>p.pair).filter((v,i,s)=>s.indexOf(v)===i).slice(0,3).join(', ')});
+ }
+ return out;
+}
+async function scanHistory(c){
+ if(S.busy)return toast('Another scan is running.');
+ const days=+($('#histRange')?.value||0);S.busy={kind:'hist',stop:false,p:0,msg:'Reading chain head…'};render();
+ try{
+  let ev=[],complete=true,errs=[],span=0;
+  for(const cid of c.chains){
+   const pools=c.pools.filter(p=>p.cid===cid),head=await headInfo(cid);
+   const created=Math.min(...pools.map(p=>p.createdBlockNumber||head.n));
+   let from=created-Math.round(86400/head.bt);
+   if(days)from=Math.max(from,head.n-Math.round(days*86400/head.bt));
+   from=Math.max(0,from);
+   const uniq=x=>[...new Set(x.filter(Boolean).map(low))];
+   const address=uniq(pools.flatMap(p=>[p.poolAddress,p.poolFactoryAddress,p.priceProviderAddress,...(p.extensions||[])]));
+   const topics=[Object.entries(T.byHash).filter(([,n])=>n!=='Swap').map(([h])=>h)];
+   const r=await scanLogs(cid,{address,topics},from,head.n,(f,n)=>progress(f,`${CHAINS[cid].name}: ${Math.round(f*100)}% scanned · ${n} logs`));
+   if(!r.complete){complete=false;errs.push(`${CHAINS[cid].name}: reached block ${r.reached} of ${from} (${r.error})`)}
+   span=Math.max(span,(head.n-Math.max(r.reached,created))*head.bt/86400);
+   const dec=decodeHistory(c,cid,r.logs,head,pools);
+   // exact timestamps for the newest events
+   const need=[...new Set(dec.filter(e=>!e.exact).slice(-60).map(e=>e.block))];
+   for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async b=>{try{const x=await rpc(cid,'eth_getBlockByNumber',[hx(b),false]);dec.forEach(e=>{if(e.block===b){e.ts=+x.timestamp;e.exact=true}})}catch{}}));
+   ev=ev.concat(dec);
+  }
+  ev.sort((a,b)=>b.ts-a.ts);
+  S.hist[c.id]={events:ev,complete,errs,days:span,window:days,at:Date.now()};
+ }catch(e){toast(e.message)}
+ S.busy=null;S.curators.forEach(score);render();
+}
+async function analyzeSwaps(c){
+ if(S.busy)return toast('Another scan is running.');
+ const hours=+($('#swapRange')?.value||24);S.busy={kind:'swap',stop:false,p:0,msg:'Reading chain head…'};render();
+ const top=[...c.pools].sort((a,b)=>(num(b.volumeByWindow?.['7d'])||0)-(num(a.volumeByWindow?.['7d'])||0)).slice(0,5);
+ const heads={},errs=[];
+ for(let i=0;i<top.length&&!S.busy.stop;i++){
+  const p=top[i];
+  try{
+   const head=heads[p.cid]??=await headInfo(p.cid),from=Math.max(p.createdBlockNumber||0,head.n-Math.round(hours*3600/head.bt));
+   const r=await scanLogs(p.cid,{address:p.poolAddress,topics:[T.byName.Swap]},from,head.n,(f,n)=>progress((i+f)/top.length,`${p.pair} (${i+1}/${top.length}) · ${n} swaps`));
+   if(!r.complete)errs.push(`${p.pair}: partial window (${r.error})`);
+   S.swaps[pkey(p)]=pairSwaps(p,r.logs,head);
+  }catch(e){errs.push(p.pair+': '+e.message)}
+ }
+ S.busy=null;S.swaps['err-'+c.id]={errs,hours,pairs:[]};S.curators.forEach(score);
+ if(!c.widen)toast('Not enough two-sided flow to measure volatility response. Try a longer window.');
+ render();
+}
+function pairSwaps(p,logs,head){
+ logs.sort((a,b)=>(+a.blockNumber-+b.blockNumber)||(+a.logIndex-+b.logIndex));
+ const sw=[];
+ for(const l of logs){
+  const w=words(l.data),d=big(w[1]),d0=Number(signed(d>>128n,128))/10**p.token0Decimals,d1=Number(signed(d,128))/10**p.token1Decimals;
+  if(!d0||!d1||Math.sign(d0)===Math.sign(d1))continue;
+  const usdv=Math.abs(d1)*(num(p.token1FiatPrice)||0);if(p.token1FiatPrice&&usdv<50)continue;
+  sw.push({t:l.blockTimestamp?+l.blockTimestamp:head.t-(head.n-+l.blockNumber)*head.bt,px:Math.abs(d1/d0),buy:d0<0});
+ }
+ const pairs=[];
+ for(let i=1;i<sw.length;i++){
+  const a=sw[i-1],b=sw[i];if(a.buy===b.buy||b.t-a.t>60)continue;
+  const ask=a.buy?a.px:b.px,bid=a.buy?b.px:a.px,mid=(ask+bid)/2,hs=(ask-bid)/(2*mid)*1e4;
+  if(Math.abs(hs)<500)pairs.push({t:b.t,hs,mid,key:pkey(p)});
+ }
+ return{pairs,swaps:sw.length};
+}
+function progress(f,msg){if(!S.busy)return;S.busy.p=f;S.busy.msg=msg;const b=$('#pbar'),m=$('#pmsg');if(b)b.style.width=(f*100)+'%';if(m)m.textContent=msg}
+
+/* ---------- live monitor ---------- */
+let liveTimer=null;
+async function poll(){
+ const sel=S.curators.filter(c=>S.liveSel.includes(c.id)),by={};
+ sel.forEach(c=>c.pools.forEach(p=>(by[p.cid]??=[]).push(p)));
+ for(const [cid,ps] of Object.entries(by)){
+  const list=[...ps].sort((a,b)=>tvlOf(b)-tvlOf(a)).slice(0,100);
+  try{
+   const j=await api(`/public/v1/evm/${cid}/bid_ask/batch`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pools:list.map(p=>p.poolAddress),depth:false})},2);
+   for(const r of j.results||[]){
+    if(!r.quote)continue;const q=r.quote,k=cid+'-'+low(r.poolAddress),a=BigInt(q.askAdj),b=BigInt(q.bidAdj),open=b>0n&&a<MAXU128&&a>=b;
+    const x={t:q.serverTs,st:q.priceProviderStatus,hs:open?Number((a-b)*10000000000n/(a+b))/1e6:null,mid:open?Number(a+b)/2/2**64:null,side:open?'':(b===0n&&a>=MAXU128?'both':b===0n?'bid':'ask')};
+    const arr_=S.live[k]??=[];if(arr_.at(-1)?.t!==x.t){arr_.push(x);if(arr_.length>600)arr_.shift()}
+   }
+   setStatus('Live sampling',true);
+  }catch(e){toast('Quote request failed: '+e.message)}
+ }
+ store.set('live',S.live);S.curators.forEach(score);if(S.tab==='live')render();
+}
+function toggleLive(){
+ S.liveOn=!S.liveOn;clearInterval(liveTimer);
+ if(S.liveOn){if(!S.liveSel.length){S.liveOn=false;return toast('Select at least one curator.')}poll();liveTimer=setInterval(()=>{if(!document.hidden)poll()},15000)}
+ render();
+}
+function liveStats(c){
+ let hs=[],n=0,bad=0,closed=0,rec=[];
+ for(const p of c.pools){const s=S.live[pkey(p)]||[];n+=s.length;const m=median(s.filter(x=>x.hs!=null&&x.st==='healthy').map(x=>x.hs));
+  s.forEach((x,i)=>{if(x.st!=='healthy')bad++;else if(x.side)closed++;if(x.hs!=null&&x.st==='healthy'){hs.push(x.hs);if(i&&(s[i-1].st!=='healthy'||s[i-1].side)&&m>0)rec.push(x.hs/m)}})}
+ return{n,bad,closed,hs:median(hs),rec:median(rec),recN:rec.length};
+}
+function spark(vals){if(vals.length<2)return'<span class="mut sm">collecting…</span>';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;return`<svg class="spark" viewBox="0 0 130 30"><polyline fill="none" stroke="#3ee6ff" stroke-width="1.6" points="${vals.map((v,i)=>(i/(vals.length-1)*128+1).toFixed(1)+','+(27-(v-mn)/r*24).toFixed(1)).join(' ')}"/></svg>`}
+
+/* ---------- visuals ---------- */
+function seedOf(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+const morph=new Map();
+function drawPrint(cv,c,time,big_){
+ const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+ if(cv.width!==Math.round(W*dpr)){cv.width=W*dpr;cv.height=H*dpr}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const cx=W/2,cy=H/2,R=Math.min(W,H)/2*(big_?.72:.9),seed=seedOf(c.id),rings=big_?30:11,N=AXES.length;
+ let m=null;if(big_){const goal=AXES.map(a=>c.ax[a.k]??35);m=morph.get(cv.id);if(!m||still)m=goal.slice();else m=m.map((v,i)=>v+(goal[i]-v)*.09);morph.set(cv.id,m)}
+ const val=th=>{const u=((th+Math.PI/2)/(2*Math.PI)*N%N+N)%N,i=Math.floor(u),f=(1-Math.cos((u-i)*Math.PI))/2,v=j=>(m?m[j%N]:c.ax[AXES[j%N].k]??35)/100;return v(i)*(1-f)+v(i+1)*f};
+ const grad=g.createLinearGradient(0,0,W,H);const tone=['#3ee6ff','#b9a6ff','#ff62d0'];tone.forEach((x,i)=>grad.addColorStop(i/2,x));
+ g.strokeStyle=grad;g.lineWidth=big_?1.35:.9;g.lineCap='round';
+ for(let k=1;k<=rings;k++){
+  const q=k/rings,ph=(seed%997)/97+k*.37;g.beginPath();let pen=false;
+  for(let s=0;s<=220;s++){
+   const th=s/220*Math.PI*2-Math.PI/2,v=val(th);
+   const wob=Math.sin(th*3+ph+time*.5)*.025+Math.sin(th*(5+seed%4)-ph*1.7-time*.3)*.018;
+   const r=R*(big_?.83:1)*q*(.34+.66*v*q+(1-q)*.3+wob);
+   const gap=Math.sin(th*2+k*2.4+(seed>>>(k%16)&7))>.965;
+   const x=cx+Math.cos(th)*r,y=cy+Math.sin(th)*r*1.02;
+   if(gap){pen=false;continue}pen?g.lineTo(x,y):g.moveTo(x,y);pen=true;
+  }
+  g.globalAlpha=.35+.6*q;g.stroke();
+ }
+ g.globalAlpha=1;
+ if(big_){
+  const sw=(time*.7)%(Math.PI*2)-Math.PI/2;
+  const sg=g.createRadialGradient(cx,cy,0,cx,cy,R);sg.addColorStop(0,'rgba(125,255,212,0)');sg.addColorStop(1,'rgba(125,255,212,.17)');
+  g.fillStyle=sg;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,sw-.45,sw);g.fill();
+  g.font='600 11px Figtree,system-ui';g.textBaseline='middle';
+  AXES.forEach((a,i)=>{const th=i/N*Math.PI*2-Math.PI/2,x=cx+Math.cos(th)*R*1.15,y=cy+Math.sin(th)*R*1.16,v=c.ax[a.k];
+   g.textAlign=Math.abs(Math.cos(th))<.3?'center':Math.cos(th)>0?'center':'center';g.fillStyle='#bdb7ff';g.fillText(a.n,clamp(x,52,W-52),y-7);g.fillStyle=v==null?'#ffd27a':'#ffffff';g.fillText(v==null?'no data':Math.round(v),clamp(x,52,W-52),y+8)});
+ }
+}
+const COL=['#3ee6ff','#ff62d0','#5dffc0','#ffd166'];
+function radar(list){
+ const N=AXES.length,P=(i,r)=>{const t=i/N*Math.PI*2-Math.PI/2;return[260+Math.cos(t)*r,190+Math.sin(t)*r]};
+ let s='<svg class="radar" viewBox="0 0 520 380" style="width:100%" role="img" aria-label="Radar comparison">';
+ for(const f of[.25,.5,.75,1])s+=`<polygon fill="none" stroke="rgba(160,140,255,.22)" points="${AXES.map((_,i)=>P(i,140*f).join(',')).join(' ')}"/>`;
+ AXES.forEach((a,i)=>{const[x,y]=P(i,165);s+=`<line x1="260" y1="190" x2="${P(i,140)[0]}" y2="${P(i,140)[1]}" stroke="rgba(160,140,255,.22)"/><text x="${x}" y="${y}" text-anchor="middle">${a.n}</text>`});
+ list.forEach((c,j)=>{const pts=AXES.map((a,i)=>P(i,140*(c.ax[a.k]??0)/100));s+=`<polygon fill="${COL[j]}22" stroke="${COL[j]}" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+  AXES.forEach((a,i)=>{if(c.ax[a.k]!=null)s+=`<circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="3.5" fill="${COL[j]}"><title>${esc(label(c))} · ${a.n}: ${Math.round(c.ax[a.k])}</title></circle>`})});
+ return s+'</svg>';
+}
+
+/* ---------- views ---------- */
+const TABS=[['curators','Curators'],['print','Fingerprint'],['compare','Compare'],['live','Live Monitor'],['method','Methodology']];
+let tickFor=null,counted=null,entered=null;
+function ticker(){
+ if(tickFor===S.pools)return;tickFor=S.pools;
+ const top=[...S.pools].sort((a,b)=>tvlOf(b)-tvlOf(a)).slice(0,18),el=$('#ticker');
+ const one=top.map(p=>`<span><b>${esc(p.pair)}</b>${CHAINS[p.cid].name}<em>TVL ${usd(num(p.tvlFiat))}</em><em style="color:${p.priceProviderStatus==='healthy'&&!p.pauseLevel?'var(--mint)':'var(--rd)'}">${esc(p.pauseLevel?'paused':p.priceProviderStatus)}</em></span>`).join('');
+ el.hidden=!one;if(one){const reps=one.repeat(Math.ceil(8/top.length));el.firstElementChild.innerHTML=reps+reps;el.style.setProperty('--d',Math.max(40,top.length*Math.ceil(8/top.length)*5)+'s')}
+}
+function countUp(){
+ if(!S.pools.length||counted||S.tab!=='curators')return;counted=true;if(still)return;
+ const els=[...document.querySelectorAll('#hero .stat b')],goal=els.map(e=>e.textContent),t0=performance.now();
+ const step=t=>{const k=Math.min(1,(t-t0)/1100),q=1-(1-k)**3;els.forEach((e,i)=>e.textContent=k<1?goal[i].replace(/[\d.]+/,n=>(n*q).toFixed((n.split('.')[1]||'').length)):goal[i]);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+function render(){
+ $('#nav').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('');
+ const C=S.curators;
+ hero();
+ let al='';
+ if(S.error?.fatal)al=`<div class="note err"><b>Could not load data from the Metric API.</b><br>${S.error.fatal.map(esc).join('<br>')}<br>A network block or browser CORS policy can cause this. Serve the file over http (for example <code>python -m http.server</code>) or set a proxy URL as <code>CONFIG.api</code> in the file. The page retries automatically. No placeholder numbers are shown.</div>`;
+ if(S.error?.stale)al=`<div class="note">The latest update failed, so you are seeing the last data received. Retrying automatically. ${S.error.stale.map(esc).join(' · ')}</div>`;
+ if(S.error?.partial)al=`<div class="note">Some chains failed to load: ${S.error.partial.map(esc).join(' · ')}</div>`;
+ $('#alert').innerHTML=al;
+ const f=document.activeElement?.id,pos=document.activeElement?.selectionStart;
+ const v={curators:vCurators,print:vPrint,compare:vCompare,live:vLive,method:vMethod}[S.tab];
+ const m=$('#main'),same=m.dataset.tab===S.tab;
+ m.innerHTML=`<div class="${same?'':'view'}">${S.loading&&S.tab!=='method'?'<div class="sk"></div>'.repeat(4):v()}</div>`;m.dataset.tab=S.tab;
+ if(f==='q'){const e=$('#q');if(e){e.focus();e.setSelectionRange(pos,pos)}}
+ if(!S.loading&&S.curators.length&&S.tab==='curators'&&!entered){entered=true;m.firstElementChild.classList.add('fresh')}
+ ticker();countUp();paint(0);
+}
+function stats(){const C=S.curators;return`<div class="stats">${[['Curators',C.length||'—'],['Funded pools',S.pools.length||'—'],['TVL tracked',usd(S.pools.length?S.pools.reduce((s,p)=>s+tvlOf(p),0):null)],['7d volume',usd(S.pools.length?C.reduce((s,c)=>s+c.vol7,0):null)],['Verified curators',C.length?C.filter(c=>c.verified).length:'—']].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('')}</div>`}
+const leaders=()=>[...S.curators].sort((a,b)=>b.tvl-a.tvl).slice(0,5);
+function hero(){
+ const h=$('#hero');
+ if(S.tab!=='curators'){h.innerHTML=`<div class="title"><h1>${TABS.find(t=>t[0]===S.tab)[1]}</h1></div>`;return}
+ const L=leaders(),f=S.curators.find(c=>c.id===S.feat)||L[0];S.feat=f?.id;
+ h.innerHTML=`<section class="hero"><div><h1>Pick the manager, not just the pool.</h1><p>Each Metric curator leaves a print: fees taken, spread behavior, tolerance for stale prices and safeguards for LPs.</p>
+ <div class="picks">${L.map(c=>`<button data-feat="${esc(c.id)}" class="${c===f?'on':''}" aria-pressed="${c===f}"><span>${esc(label(c))}</span><span>${usd(c.tvl)}</span></button>`).join('')}</div>
+ ${f?`<button class="open" data-open="${esc(f.id)}">Open full fingerprint</button>`:''}</div>
+ <div class="stage"><i class="orbit" style="--s:350px;--t:18s"></i><i class="orbit" style="--s:404px;--t:34s;animation-direction:reverse"></i>${f?`<canvas id="heroPrint" data-big="${esc(f.id)}" aria-label="Fingerprint of ${esc(label(f))}"></canvas>`:`<p>${S.loading?'Reading curators from Metric…':'No curator data loaded.'}</p>`}</div></section>${stats()}`;
+}
+const empty=()=>'<div class="card mut">No curator data loaded yet.</div>';
+function vCurators(){
+ if(!S.curators.length)return empty();
+ let l=S.curators.filter(c=>(S.chain==='all'||c.chains.includes(+S.chain))&&(label(c)+[...c.admins].join()+c.pools.map(p=>p.pair+p.poolAddress).join()).toLowerCase().includes(S.q.toLowerCase()));
+ const key={align:c=>c.align??-1,tvl:c=>c.tvl,vol:c=>c.vol7,out:c=>c.markout??-1e12,fee:c=>c.ax.fee??-1,prot:c=>c.ax.prot}[S.sort];
+ l.sort((a,b)=>key(b)-key(a));
+ const o=(v,n,s)=>`<option value="${v}" ${s==v?'selected':''}>${n}</option>`;
+ return`<div class="row" style="margin-bottom:14px"><input id="q" placeholder="Search curator, pair or address" value="${esc(S.q)}" style="flex:1;min-width:220px">
+ <select id="chain" aria-label="Chain">${o('all','All chains',S.chain)}${Object.entries(CHAINS).map(([i,c])=>o(i,c.name,S.chain)).join('')}</select>
+ <select id="sort" aria-label="Sort">${o('align','Sort: Style score',S.sort)}${o('tvl','Sort: TVL',S.sort)}${o('vol','Sort: 7d volume',S.sort)}${o('out','Sort: Markout APR',S.sort)}${o('fee','Sort: Fee fairness',S.sort)}${o('prot','Sort: Safeguards',S.sort)}</select></div>
+ <div class="ledger">${l.map((c,i)=>`<article class="cur" style="--i:${Math.min(i,10)}" data-open="${esc(c.id)}" tabindex="0">
+ <canvas data-print="${esc(c.id)}"></canvas>
+ <div style="min-width:0"><div class="name">${esc(label(c))}</div><div class="addr">${short([...c.admins][0])}${c.admins.size>1?' +'+(c.admins.size-1):''}, ${c.pools.length} pool${c.pools.length>1?'s':''} on ${c.chains.map(i=>CHAINS[i].name).join(', ')}</div>
+ <div class="row" style="gap:4px;margin-top:6px"><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${c.arch.slice(0,3).map(t=>`<span class="tag c">${t}</span>`).join('')}</div></div>
+ <div class="ring" style="--v:${c.align??0}" title="Style score, ${c.known} of 6 metrics"><b>${c.align==null?'—':Math.round(c.align)}<small>${c.known}/6</small></b></div>
+ <div class="m">TVL<b>${usd(c.tvl)}</b></div><div class="m">Curator share<b>${pct(c.share)}</b></div><div class="m">Max price age<b>${c.stale==null?'—':fx(c.stale,0)+'s'}</b></div><div class="m">Markout APR<b style="color:${c.markout>0?'var(--mint)':c.markout<0?'var(--rd)':'inherit'}">${c.markout==null?'—':fx(c.markout/100,1)+'%'}</b></div></article>`).join('')||'<div class="card mut">No curator matches this filter.</div>'}</div>`;
+}
+function busyBox(kind){return S.busy?.kind===kind?`<div class="prog"><i id="pbar" style="width:${S.busy.p*100}%"></i></div><div class="row"><span class="sm mut" id="pmsg">${esc(S.busy.msg)}</span><button data-act="stop">Stop</button></div>`:''}
+function answers(c){
+ const h=S.hist[c.id],ev=events(c),w=c.widen,L=liveStats(c),A=[];
+ const sp=ev.filter(e=>e.cat==='spread'||e.cat==='binfee'),wd=sp.filter(e=>e.dir==='wider').length,tg=sp.filter(e=>e.dir==='tighter').length;
+ A.push(['Do they widen spread when volatility rises?',w?(w.ratio>1.15?'Yes, quotes widen':w.ratio<.87?'No, quotes tighten':'Roughly unchanged'):'Not measured yet',
+  w?`Effective half spread ${fx(w.calm)} bps in calm periods vs ${fx(w.wild)} bps in volatile ones (${fx(w.ratio)}×). Source: ${w.src}, ${w.buckets} time buckets across ${w.pools} pool(s).`:'Run “Analyze swaps” or collect samples in Live Monitor.',h?`Manual changes found: ${wd} widening, ${tg} tightening.`:'']);
+ const fe=ev.filter(e=>e.cat==='fee');
+ A.push(['Do they change fees against LPs?',!h?'History not scanned':c.adverseFee?`Yes, ${c.adverseFee} adverse change(s)`:fe.length?(c.friendlyFee===fe.length?'No, changes favored LPs':'Changed, direction partly unknown'):(h.complete?'No fee changes found':'None found (partial scan)'),
+  `Current TVL-weighted curator share of spread: ${pct(c.share)}. Notional fee: ${pct(c.notional,4)}.`,h?`${fe.length} fee change(s): ${c.adverseFee} raised, ${c.friendlyFee} lowered. A higher curator share reduces LP returns.`:'Run “Scan history”.']);
+ const st=ev.filter(e=>e.cat==='stale'),pz=ev.filter(e=>e.cat==='pause').length,bad=c.pools.filter(p=>p.priceProviderStatus!=='healthy').length;
+ A.push(['How do they react when the feed slows?',c.stale==null?'Staleness limit not published':c.stale<=30?'Halt quickly':c.stale<=300?'Allow a moderate delay':'Keep quoting on old prices',
+  `Quoting halts once the reference price is older than about ${c.stale==null?'—':fx(c.stale,0)+'s'} (TVL-weighted). Right now ${bad} of ${c.pools.length} pool(s) report a non-healthy status.`,
+  `${h?`History: ${st.filter(e=>e.dir==='adverse').length} loosening, ${st.filter(e=>e.dir==='friendly').length} tightening, ${pz} pause event(s). `:''}${L.n?`Live: ${L.bad} unhealthy and ${L.closed} one-sided of ${L.n} samples.${L.recN?` First quote after recovery: ${fx(L.rec)}× typical spread.`:''}`:''}`]);
+ const sim=S.curators.filter(o=>o!==c).map(o=>[o,similarity(c,o)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ A.push(['Who has a similar style?',sim.length?esc(label(sim[0][0])):'No comparable peer',sim.map(([o,s])=>`<a href="#" data-open="${esc(o.id)}">${esc(label(o))}</a>: ${fx(s,0)}% match`).join('<br>')||'At least 3 shared metrics are needed.','Based only on metrics both curators have.',true]);
+ return`<div class="qa">${A.map(([q,v,d,e,raw])=>`<div class="card"><div class="sm mut">${q}</div><div class="verdict">${v}</div><div>${raw?d:esc(d)}</div><div class="sm mut" style="margin-top:6px">${esc(e)}</div></div>`).join('')}</div>`;
+}
+function vPrint(){
+ const c=S.curators.find(c=>c.id===S.sel);if(!c)return empty();
+ const h=S.hist[c.id],se=S.swaps['err-'+c.id],opt=[...S.curators].sort((a,b)=>b.tvl-a.tvl).map(o=>`<option value="${esc(o.id)}" ${o===c?'selected':''}>${esc(label(o))} · ${usd(o.tvl)}</option>`).join('');
+ const dirTag={adverse:'r',friendly:'g',wider:'c',tighter:'y'};
+ return`<div class="row" style="justify-content:space-between"><div class="row"><select id="pick" aria-label="Curator">${opt}</select><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${[...c.admins].map(a=>`<span class="addr">${adLink(c.pools.find(p=>p.admin===a).cid,a)}</span>`).join(' ')}</div><button data-act="export">Export JSON</button></div>
+ <div class="two" style="margin-top:14px"><div class="fpbox"><canvas id="fp" data-big="${esc(c.id)}" aria-label="Behavior fingerprint"></canvas><div class="row" style="justify-content:center">${c.arch.map(t=>`<span class="tag c">${t}</span>`).join('')}</div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3>Behavior metrics</h3><span class="mut sm">Style score <b style="color:var(--tx);font:800 24px var(--disp)">${c.align==null?'—':Math.round(c.align)}</b> / 100 · ${c.known} of 6 measured</span></div>
+ ${AXES.map(a=>{const v=c.ax[a.k];return`<div class="axis"><div class="h"><span>${a.n}</span><b>${v==null?'<span class="tag y">no data</span>':Math.round(v)}</b></div><div class="bar">${v==null?'':`<i style="width:${v}%"></i>`}</div><div class="sm mut">${a.d}</div></div>`}).join('')}
+ <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+ <div class="row"><select id="histRange" aria-label="History range"><option value="0">Full history</option><option value="30">Last 30 days</option><option value="7">Last 7 days</option></select><button class="pri" data-act="hist" ${S.busy?'disabled':''}>Scan history</button>
+ <select id="swapRange" aria-label="Swap window"><option value="24">24h swaps</option><option value="72">3d swaps</option><option value="168">7d swaps</option></select><button class="pri" data-act="swaps" ${S.busy?'disabled':''}>Analyze swaps</button></div>${busyBox('hist')}${busyBox('swap')}
+ ${se?.errs?.length?`<div class="note">${se.errs.map(esc).join('<br>')}</div>`:''}</div></div>
+ <h2>Four questions before you deposit</h2>${answers(c)}
+ <h2>Pools run by ${esc(label(c))}</h2><div class="card tw"><table><tr><th>Pair</th><th>Chain</th><th>Tier</th><th>Status</th><th class="n">TVL</th><th class="n">Curator share</th><th class="n">Min margin</th><th class="n">Spread mult.</th><th class="n">Max age</th><th class="n">Stop-loss</th><th>Pricing</th><th class="n">Markout 7d·5m</th></tr>
+ ${[...c.pools].sort((a,b)=>tvlOf(b)-tvlOf(a)).map(p=>{const d=p.priceProviderDetails||{},t=p.classificationSummary?.tierQualification,m=num(p.markoutByWindow?.['7d']?.byHorizon?.['5m']?.aprBps),dd=num(p.extensionDetails?.stopLoss?.drawdownE6),ok=p.priceProviderStatus==='healthy'&&!p.pauseLevel;
+ return`<tr><td><b>${esc(p.pair)}</b> <span class="addr">${adLink(p.cid,p.poolAddress)}</span></td><td>${CHAINS[p.cid].name}</td><td><span class="tag ${{green:'g',yellow:'y',red:'r',black:'r'}[t]||''}">${esc(t||'unknown')}</span></td><td><span class="tag ${ok?'g':'r'}">${esc(p.pauseLevel?'paused L'+p.pauseLevel:p.priceProviderStatus)}</span></td><td class="n">${usd(num(p.tvlFiat))}</td><td class="n">${num(p.spreadAdminFeeE6)==null?'—':fx(p.spreadAdminFeeE6/1e4)+'%'}</td><td class="n">${num(d.minMargin)==null?'—':fx(d.minMargin/1e14,3)+' bps'}</td><td class="n">${num(d.baseSpreadMult)==null?'—':fx(d.baseSpreadMult/1e18)+'/'+fx(d.quoteSpreadMult/1e18)+'×'}</td><td class="n">${maxStale(p)==null?'—':maxStale(p)+'s'}</td><td class="n">${dd==null?'none':fx(dd/1e4,1)+'%'}</td><td>${p.lockedPricing?'<span class="tag g">locked</span>':`<span class="tag y">mutable · ${dur(num(p.priceProviderCooldownSecs))} delay</span>`}${p.priceProviderChange?' <span class="tag r">change pending</span>':''}</td><td class="n">${m==null?'—':fx(m/100,1)+'%'}</td></tr>`}).join('')}</table></div>
+ <h2>Onchain behavior timeline</h2>
+ ${!h?'<div class="card mut">Press “Scan history” to read this curator’s events from public RPC nodes.</div>':`${h.complete?'':`<div class="note">Partial scan. ${h.errs.map(esc).join(' · ')}. To fix this, put your own archive RPC first in CONFIG at the top of the script.</div>`}<div class="card tw">${h.events.length?`<table><tr><th>Time (UTC)</th><th>Pool</th><th>Type</th><th>Change</th><th>Direction</th><th>Tx</th></tr>${h.events.slice(0,200).map(e=>`<tr><td>${e.exact?'':'≈ '}${new Date(e.ts*1000).toISOString().slice(0,16).replace('T',' ')}</td><td>${esc(e.pool)}</td><td><span class="tag">${e.initial?'setup':e.cat}</span></td><td>${esc(e.title)}</td><td>${e.initial||e.dir==='neutral'?'':`<span class="tag ${dirTag[e.dir]||''}">${e.dir==='adverse'?'against LPs':e.dir==='friendly'?'favors LPs':e.dir}</span>`}</td><td>${txLink(e.cid,e.tx)}</td></tr>`).join('')}</table>`:'<div style="padding:18px" class="mut">No matching events in the scanned range.</div>'}</div><div class="sm mut">${h.events.length} events · about ${fx(h.days,1)} days covered${h.events.length>200?' · showing newest 200, export for all':''}</div>`}`;
+}
+function vCompare(){
+ if(!S.curators.length)return empty();
+ const sel=S.cmp.map(i=>S.curators.find(c=>c.id===i)).filter(Boolean),top=[...S.curators].sort((a,b)=>b.tvl-a.tvl),mx=top.slice(0,10);
+ const rows=[['Style score',c=>c.align==null?'—':Math.round(c.align)+' ('+c.known+'/6)'],...AXES.map(a=>[a.n,c=>c.ax[a.k]==null?'—':Math.round(c.ax[a.k])]),['TVL',c=>usd(c.tvl)],['7d volume',c=>usd(c.vol7)],['Pools',c=>c.pools.length],['Curator share',c=>pct(c.share)],['Max price age',c=>c.stale==null?'—':fx(c.stale,0)+'s'],['Stop-loss pools',c=>c.stop+'/'+c.pools.length],['Locked pricing',c=>c.locked+'/'+c.pools.length],['Markout APR 7d·5m',c=>c.markout==null?'—':fx(c.markout/100,1)+'%'],['Adverse fee changes',c=>S.hist[c.id]?c.adverseFee:'not scanned']];
+ return`<div class="mut sm">Choose up to 4 curators.</div><div class="row" style="margin:8px 0 14px">${top.map(c=>`<button class="chip ${S.cmp.includes(c.id)?'on':''}" data-cmp="${esc(c.id)}">${S.cmp.includes(c.id)?`<span class="dot" style="background:${COL[S.cmp.indexOf(c.id)]}"></span>`:''}${esc(label(c))}</button>`).join('')}</div>
+ <div class="two"><div class="card">${radar(sel)}<div class="sm mut">A vertex at the center with no dot means no data, not a zero score.</div></div><div class="card tw"><table><tr><th>Metric</th>${sel.map((c,i)=>`<th class="n" style="color:${COL[i]}">${esc(label(c))}</th>`).join('')}</tr>${rows.map(([n,f])=>`<tr><td>${n}</td>${sel.map(c=>`<td class="n">${f(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>
+ <h2>Style similarity map</h2><div class="card tw"><table><tr><th>Top curators by TVL</th>${mx.map(c=>`<th class="n">${esc(label(c).slice(0,10))}</th>`).join('')}</tr>${mx.map(a=>`<tr><td><a href="#" data-open="${esc(a.id)}">${esc(label(a))}</a></td>${mx.map(b=>{const s=a===b?100:similarity(a,b);return`<td class="n" style="background:${s==null?'none':`rgba(143,117,255,${clamp((s-40)/60,0,1)*.7})`}">${s==null?'—':Math.round(s)}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+}
+function vLive(){
+ if(!S.curators.length)return empty();
+ const sel=S.curators.filter(c=>S.liveSel.includes(c.id));
+ return`<div class="card"><div class="row" style="justify-content:space-between"><div><h3>Live quote sampler</h3><div class="sm mut">Polls Metric’s batch bid/ask endpoint every 15 seconds while this page is open. Samples stay in this browser.</div></div><div class="row"><button class="pri" data-act="live">${S.liveOn?'Stop sampling':'Start sampling'}</button><button data-act="clear">Clear samples</button></div></div>
+ <div class="row" style="margin-top:12px">${[...S.curators].sort((a,b)=>b.tvl-a.tvl).map(c=>`<button class="chip ${S.liveSel.includes(c.id)?'on':''}" data-live="${esc(c.id)}">${esc(label(c))}</button>`).join('')}</div></div>
+ ${sel.map(c=>{const L=liveStats(c),w=c.widen;return`<h2><span class="dot ${S.liveOn?'live':''}"></span>${esc(label(c))}</h2><div class="stats">${[['Median half spread',L.hs==null?'—':fx(L.hs)+' bps'],['Unhealthy samples',L.n?L.bad+' / '+L.n:'—'],['One-sided samples',L.n?L.closed:'—'],['Volatile / calm spread',w?fx(w.ratio)+'×':'collecting']].map(([a,b])=>`<div class="stat"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
+ <div class="card tw"><table><tr><th>Pair</th><th>Status</th><th class="n">Mid (token1)</th><th class="n">Half spread</th><th>Spread trend</th><th class="n">Samples</th></tr>${[...c.pools].sort((a,b)=>tvlOf(b)-tvlOf(a)).slice(0,25).map(p=>{const s=S.live[pkey(p)]||[],x=s.at(-1);return`<tr><td>${esc(p.pair)} <span class="mut sm">${CHAINS[p.cid].name}</span></td><td>${x?`<span class="tag ${x.st==='healthy'&&!x.side?'g':'r'}">${esc(x.st)}${x.side?' · '+x.side+' closed':''}</span>`:'—'}</td><td class="n">${x?.mid==null?'—':Number(x.mid.toPrecision(7))}</td><td class="n">${x?.hs==null?'—':fx(x.hs,3)+' bps'}</td><td>${spark(s.filter(y=>y.hs!=null).slice(-80).map(y=>y.hs))}</td><td class="n">${s.length}</td></tr>`}).join('')}</table></div>`}).join('')}`;
+}
+function vMethod(){return`<div class="card"><h3>Where the numbers come from</h3><ul>
+<li><b>Metric public API</b> (<a href="https://docs.metric.xyz/reference/api" target="_blank" rel="noopener">docs</a>): <code>/public/v1/evm/{chain}/metadata?include24h=true</code> for curators, fees, price provider settings, extensions, tiers, TVL, volume and markout; <code>/bid_ask/batch</code> for live quotes. Public chains: Ethereum, BNB Chain, Robinhood.</li>
+<li><b>Onchain events</b> via public JSON-RPC, since the documented API pages used here list no history endpoint. Event signatures come from Metric’s published contracts and SDK.</li></ul></div>
+<div class="card" style="margin-top:14px"><h3>Scoring (0–100, higher is more LP-protective)</h3><ul>
+<li><b>Fee fairness</b> = 100 × (1 − share / 30%), TVL-weighted; −10 if a curator notional fee is on; −15 per scanned fee increase. The 30% scale is this tool’s choice.</li>
+<li><b>Volatility defense</b> = 50 + 50 × log2(volatile spread / calm spread). Onchain: opposite-direction swaps within 60s give an effective half spread; hourly buckets are ranked by realized volatility and the top third is compared with the bottom third (up to 5 highest-volume pools). It includes price impact and price drift, so treat it as an estimate. Fallback: live samples in 5-minute buckets.</li>
+<li><b>Stale-feed caution</b> = 100 × (1 − ln(1+age) / ln(3601)), using the provider’s per-leg max staleness; −10 per scanned loosening.</li>
+<li><b>LP safeguards</b> = stop-loss (20–40, tighter drawdown scores more) + velocity guard (20) + locked pricing (25) + verified curator (15).</li>
+<li><b>Predictability</b> = 100 × e^(−rate/5), where rate is setting changes per pool per 30 days. Only after a complete history scan; periods under 7 days are counted as 7.</li>
+<li><b>LP outcome</b> = 50 + 50 × tanh(markout APR bps / 2000), 7-day window, 5-minute horizon, volume-weighted.</li>
+<li><b>Style score</b> is the mean of measured axes only. Compare curators with the same coverage. <b>Similarity</b> = 100 − RMS distance on shared axes.</li></ul></div>
+<div class="note">Limits: markout is not realized profit and does not predict returns. Provider parameter changes may be made by a provider owner or updater, not only the pool admin. History covers each pool’s current price provider and extensions. Bin fee and parameter direction is “unknown” when no earlier value is in the scanned range. Verification by Metric is not an endorsement. This is not financial advice.</div>`}
+/* ---------- events ---------- */
+const cur=()=>S.curators.find(c=>c.id===S.sel);
+document.addEventListener('click',e=>{
+ $('#main').classList.remove('quiet');
+ const el=e.target.closest('[data-tab],[data-open],[data-cmp],[data-live],[data-act],[data-feat]');if(!el)return;
+ const d=el.dataset;if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault();
+ 
+ if(d.feat){S.feat=d.feat;hero();paint(performance.now()/1000);document.querySelector(`[data-feat="${CSS.escape(d.feat)}"]`)?.focus({preventScroll:true})}
+ else if(d.tab){S.tab=d.tab;render()}
+ else if(d.open){S.sel=d.open;S.tab='print';render();scrollTo(0,0)}
+ else if(d.cmp){const i=S.cmp.indexOf(d.cmp);if(i>=0)S.cmp.splice(i,1);else if(S.cmp.length<4)S.cmp.push(d.cmp);else toast('Up to 4 curators.');render()}
+ else if(d.live){const i=S.liveSel.indexOf(d.live);i>=0?S.liveSel.splice(i,1):S.liveSel.push(d.live);render()}
+ else if(d.act==='hist')scanHistory(cur());
+ else if(d.act==='swaps')analyzeSwaps(cur());
+ else if(d.act==='stop'&&S.busy)S.busy.stop=true;
+ else if(d.act==='live')toggleLive();
+ else if(d.act==='clear'){S.live={};store.set('live',{});S.curators.forEach(score);render()}
+ else if(d.act==='export'){const c=cur(),blob=new Blob([JSON.stringify({curator:label(c),admins:[...c.admins],source:S.source,exportedAt:new Date().toISOString(),scores:c.ax,volatilityResponse:c.widen,history:S.hist[c.id]||null,pools:c.pools},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='curator-fingerprint.json';a.click()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.cur'))e.target.click()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}});
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.id==='chain'){S.chain=t.value;render()}else if(t.id==='sort'){S.sort=t.value;render()}else if(t.id==='pick'){S.sel=t.value;render()}
+
+});
+
+/* ---------- animation ---------- */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(t){
+ document.querySelectorAll('canvas[data-print]').forEach(cv=>{const c=S.curators.find(c=>c.id===cv.dataset.print);if(c)drawPrint(cv,c,t,false)});
+ document.querySelectorAll('canvas[data-big]').forEach(f=>{const c=S.curators.find(c=>c.id===f.dataset.big);if(c)drawPrint(f,c,t,true)})
+}
+addEventListener('resize',()=>{paint(0);if(still)drawSky(0)});
+const ptr={x:0,y:0};
+addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth-.5;ptr.y=e.clientY/innerHeight-.5;const p=e.target.closest?.('.card,.cur,.stat,.hero,.fpbox');if(!p)return;const r=p.getBoundingClientRect();p.style.setProperty('--mx',e.clientX-r.left+'px');p.style.setProperty('--my',e.clientY-r.top+'px')});
+const sky=$('#sky'),sx=sky.getContext('2d');
+const NN=innerWidth<700?55:110,nodes=Array.from({length:NN},(_,i)=>{const y=1-2*(i+.5)/NN,r=Math.sqrt(1-y*y),t=i*2.39996,k=.75+((i*37)%50)/100;return[Math.cos(t)*r*k,y*k,Math.sin(t)*r*k]});
+const links=[];nodes.forEach((a,i)=>nodes.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.5)links.push([i,j])}));
+let rx=0,ry=0;
+function drawSky(t){
+ const W=innerWidth,H=innerHeight;if(sky.width!==W||sky.height!==H){sky.width=W;sky.height=H}
+ sx.clearRect(0,0,W,H);rx+=(ptr.y*.5-rx)*.04;ry+=(ptr.x*.9-ry)*.04;
+ const a=t*.07+ry,R=Math.max(W,H)*.5;
+ const P=nodes.map(([x,y,z])=>{const X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a),Y=y*Math.cos(rx)-Z*Math.sin(rx),D=y*Math.sin(rx)+Z*Math.cos(rx),f=2.6/(2.6+D);return[W/2+X*R*f,H*.46+Y*R*.8*f,f]});
+ links.forEach(([i,j],n)=>{const p=P[i],q=P[j],o=Math.max(0,(p[2]+q[2])/2-.7);sx.strokeStyle=`rgba(143,117,255,${o*.32})`;sx.beginPath();sx.moveTo(p[0],p[1]);sx.lineTo(q[0],q[1]);sx.stroke();
+  if(n%9===0){const k=(t*.35+n*.137)%1;sx.fillStyle=`rgba(${n%2?'62,230,255':'255,98,208'},${Math.sin(k*Math.PI)*.95})`;sx.beginPath();sx.arc(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,2.1,0,7);sx.fill()}});
+ P.forEach((p,i)=>{const o=Math.max(.05,p[2]-.65);sx.fillStyle=`rgba(190,175,255,${Math.min(.85,o)})`;const z=p[2]*(i%11?1.4:2.8);sx.fillRect(p[0]-z/2,p[1]-z/2,z,z)});
+}
+let lastF=0;function loop(ts){if(ts-lastF>33){lastF=ts;paint(ts/1000);drawSky(ts/1000)}requestAnimationFrame(loop)}
+if(still)drawSky(0);else requestAnimationFrame(loop);
+load();
+</script>
+</body>
+</html>
