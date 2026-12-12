@@ -184,7 +184,7 @@ const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('csf:'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('csf:'+k,JSON.stringify(v));return true}catch{return false}},
  del(k){try{localStorage.removeItem('csf:'+k)}catch{}},keys(){try{return Object.keys(localStorage).filter(k=>k.startsWith('csf:')).map(k=>k.slice(4))}catch{return[]}}};
 const S={histRange:'0',swapRange:'24',pools:[],curators:[],tab:'curators',sel:null,cmp:[],q:'',chain:'all',sort:'align',
- hist:{},swaps:{},live:store.get('live',{}),liveOn:false,liveSel:store.get('liveSel',[]),loading:true,error:null,source:'',loadedAt:null,busy:null};
+ hist:{},swaps:{},stock:{},live:store.get('live',{}),liveOn:false,liveSel:store.get('liveSel',[]),loading:true,error:null,source:'',loadedAt:null,busy:null};
 /* user settings saved in this browser override CONFIG */
 const okUrl=u=>typeof u==='string'&&/^https?:\/\/[^\s]+$/i.test(u.trim());
 function applyCfg(o){
@@ -264,7 +264,7 @@ async function load(){
  S.loading=false;
  if(pools.length){
   ingest(pools.concat(old),'Live Metric API');S.error=fails.length?{partial:fails}:null;
-  setStatus(fails.length?'Partly updated':'Live',true);refreshView(first);
+  setStatus(fails.length?'Partly updated':'Live',true);refreshView(first);checkStocks();
  }else if(S.pools.length){S.error={stale:fails};setStatus('Update failed',false);refreshView(false)}
  else{S.error={fatal:fails.length?fails:['The API returned no pools.']};setStatus('Offline · retrying',false);render()}
  schedule(S.pools.length?CONFIG.refreshSeconds:15);
@@ -304,6 +304,89 @@ function ingest(pools,source){
  S.cmp=S.cmp.filter(i=>S.curators.some(c=>c.id===i));
  S.liveSel=S.liveSel.filter(i=>S.curators.some(c=>c.id===i));
  if(!S.cmp.length)S.cmp=[...S.curators].sort((a,b)=>b.tvl-a.tvl).slice(0,3).map(c=>c.id);
+}
+
+/* ---------- tokenized stock oracle check (read onchain) ---------- */
+// Addresses from Metric's deployment record (Metricxyz/oracle-contracts, docs/DEPLOYMENTS.md)
+const MULTIPLIER_ORACLE='0x6c38232b0597ef335bcdc86029cdc9e23a17f166';
+const STOCKS={
+ 56:{kind:'bStock',adapter:'0xaa1ae94f4dc01134788b5f287476b3842334eb75',getter:'0xabd13afe',red:Date.UTC(2026,11,23)}, // pauseManager()
+ 4663:{kind:'Stock Token',adapter:'0x6aead2dd4ca8f30b1720ec3a7b5852a4787032a0',getter:'0x7706ba52'} // oraclePaused()
+};
+const SEL={oracle:'0xc679ce4b',baseFeed:'0x99b447af',plainFeed:'0x23e6ff04',token0:'0x0dfe1681',token1:'0xd21220a7',feeds:'0xe90f1a43',uiMultiplier:'0xa60bf13d'};
+const tokenKind=new Map(); // chain:token -> boolean, never changes for a deployed token
+// eth_call that separates "the contract has no such function" (null) from "no RPC answered" (throws)
+async function view(cid,to,data){
+ let err;
+ for(const u of rpcList(cid)){
+  try{const r=await rpcOne(u,'eth_call',[{to,data},'latest']);return r==='0x'?null:r}
+  catch(e){if(/revert|invalid opcode/i.test(e.message))return null;if(e.message==='empty RPC response')return null;err=e}
+ }
+ throw err;
+}
+async function isStockToken(cid,token){
+ const k=cid+':'+token;
+ if(!tokenKind.has(k)){
+  const m=await view(cid,token,SEL.uiMultiplier),g=m&&await view(cid,token,STOCKS[cid].getter);
+  tokenKind.set(k,!!(m&&g));
+ }
+ return tokenKind.get(k);
+}
+// st: none (not a stock pool) | ok | old (not the current adapter) | missing | unknown
+async function checkStock(p){
+ const cid=p.cid,cfg=STOCKS[cid],prov=p.priceProviderAddress;
+ const t0=await view(cid,prov,SEL.token0),t1=await view(cid,prov,SEL.token1);
+ if(!t0||!t1)return{st:'unknown',why:'price provider does not expose its tokens'};
+ const base=low(addr(t0)),quote=low(addr(t1));
+ if(!await isStockToken(cid,base)){
+  if(await isStockToken(cid,quote))return{st:'unknown',why:'the stock is the quote token; check the feeds by hand'};
+  return{st:'none'};
+ }
+ const o=await view(cid,prov,SEL.oracle);
+ if(!o)return{st:'unknown',why:'price provider does not expose its oracle'};
+ if(low(addr(o))!==MULTIPLIER_ORACLE)return{st:'missing',why:'priced by oracle '+short(addr(o))};
+ const feed=await view(cid,prov,SEL.baseFeed)||await view(cid,prov,SEL.plainFeed);
+ const f=feed&&await view(cid,MULTIPLIER_ORACLE,SEL.feeds+feed.slice(2,66));
+ if(!f)return{st:'unknown',why:'feed could not be read'};
+ const w=words(f),token=low(addr(w[1])),adapter=low(addr(w[2]));
+ if(token!==base)return{st:'missing',why:'the feed is not bound to this stock token, so no multiplier applies to it'};
+ if(adapter!==cfg.adapter)return{st:'old',why:'uses adapter '+short(adapter)};
+ return{st:'ok',why:'current adapter '+short(adapter)};
+}
+const skey=p=>pkey(p)+':'+low(p.priceProviderAddress);
+const stockOf=p=>S.stock[skey(p)]?.res;
+const isBad=p=>p.cid===56&&stockOf(p)?.st==='missing';
+let stockBusy=false;
+async function checkStocks(){
+ if(stockBusy||!S.pools.length)return;stockBusy=true;
+ const due=S.pools.filter(p=>{if(!STOCKS[p.cid]||!p.priceProviderAddress)return false;const x=S.stock[skey(p)];return!x||Date.now()-x.at>(x.res.st==='unknown'?60000:600000)});
+ let i=0,changed=false;const down=new Set();
+ const worker=async()=>{while(i<due.length){const p=due[i++];let res;
+  if(down.has(p.cid))res={st:'unknown',why:'RPC unavailable'};
+  else try{res=await checkStock(p)}catch(e){down.add(p.cid);res={st:'unknown',why:'RPC unavailable'}}
+  S.stock[skey(p)]={res,at:Date.now()};changed=true}};
+ await Promise.all([1,2,3,4].map(worker));
+ stockBusy=false;
+ if(changed&&!S.busy)refreshView(false);
+}
+function stockAlert(){
+ const b=S.pools.filter(p=>p.cid===56&&STOCKS[56]),bad=b.filter(isBad);
+ const unread=b.filter(p=>stockOf(p)?.st==='unknown').length,pending=b.filter(p=>!stockOf(p)).length;
+ let h='';
+ if(bad.length){
+  const days=Math.ceil((STOCKS[56].red-Date.now())/864e5);
+  h+=`<div class="note err"><b>${bad.length} bStock pool(s) on BNB Chain are not priced through the Multiplier Oracle.</b> ${days>0?`From 23 December 2026 (${days} day(s) left) Metric will mark them Red.`:'Since 23 December 2026 Metric marks them Red.'}<br>${bad.map(p=>`${esc(p.pair)} ${adLink(56,p.poolAddress)} (${esc(p.verifiedAdmin&&p.adminUsername||short(p.admin))})`).join(' · ')}</div>`;
+ }
+ if(unread&&!pending)h+=`<div class="note">The bStock oracle check could not be completed for ${unread} BNB Chain pool(s). Do not read the absence of a warning as a pass.</div>`;
+ return h;
+}
+function stockCell(p){
+ if(!STOCKS[p.cid])return'<span class="mut">—</span>';
+ const r=stockOf(p);
+ if(!r)return'<span class="mut sm">checking…</span>';
+ if(r.st==='none')return'<span class="mut">—</span>';
+ const [cls,txt]={ok:['g','Multiplier Oracle'],old:['y','old adapter'],missing:[p.cid===56?'r':'y','no Multiplier Oracle'],unknown:['y','not verified']}[r.st];
+ return`<span class="tag ${cls}" title="${esc(r.why)}">${txt}</span>`;
 }
 
 /* ---------- scoring ---------- */
@@ -683,7 +766,7 @@ function render(){
  if(S.error?.fatal)al=`<div class="note err"><b>Could not load data from the Metric API.</b><br>${S.error.fatal.map(esc).join('<br>')}<br>A network block, ad blocker or browser CORS policy can cause this. Serve the file over http (for example <code>python -m http.server</code>) or set a proxy URL under Settings. The page retries automatically. No placeholder numbers are shown.<div class="row" style="margin-top:8px"><button data-act="retry">Retry now</button><button data-tab="settings">Open Settings</button></div></div>`;
  if(S.error?.stale)al=`<div class="note">The latest update failed, so you are seeing the last data received. Retrying automatically. ${S.error.stale.map(esc).join(' · ')}</div>`;
  if(S.error?.partial)al=`<div class="note">Some chains failed to load: ${S.error.partial.map(esc).join(' · ')}</div>`;
- $('#alert').innerHTML=al;
+ $('#alert').innerHTML=al+stockAlert();
  const f=document.activeElement?.id,pos=document.activeElement?.selectionStart;
  const v={curators:vCurators,print:vPrint,compare:vCompare,live:vLive,method:vMethod,settings:vSettings}[S.tab];
  const m=$('#main'),same=m.dataset.view===S.tab;
@@ -717,7 +800,7 @@ function vCurators(){
  <div class="ledger">${l.map((c,i)=>`<article class="cur" style="--i:${Math.min(i,10)}" data-open="${esc(c.id)}" tabindex="0">
  <canvas data-print="${esc(c.id)}"></canvas>
  <div style="min-width:0"><div class="name">${esc(label(c))}</div><div class="addr">${short([...c.admins][0])}${c.admins.size>1?' +'+(c.admins.size-1):''}, ${c.pools.length} pool${c.pools.length>1?'s':''} on ${c.chains.map(i=>CHAINS[i].name).join(', ')}</div>
- <div class="row" style="gap:4px;margin-top:6px"><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${c.arch.slice(0,3).map(t=>`<span class="tag c">${t}</span>`).join('')}</div></div>
+ <div class="row" style="gap:4px;margin-top:6px"><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${c.arch.slice(0,3).map(t=>`<span class="tag c">${t}</span>`).join('')}${c.pools.some(isBad)?'<span class="tag r">bStock without Multiplier Oracle</span>':''}</div></div>
  <div class="ring" style="--v:${c.align??0}" title="Style score, ${c.known} of 6 metrics"><b>${c.align==null?'—':Math.round(c.align)}<small>${c.known}/6</small></b></div>
  <div class="m">TVL<b>${usd(c.tvl)}</b></div><div class="m">Curator share<b>${pct(c.share)}</b></div><div class="m">Max price age<b>${c.stale==null?'—':fx(c.stale,0)+'s'}</b></div><div class="m">Markout APR<b style="color:${c.markout>0?'var(--mint)':c.markout<0?'var(--rd)':'inherit'}">${c.markout==null?'—':fx(c.markout/100,1)+'%'}</b></div></article>`).join('')||'<div class="card mut">No curator matches this filter.</div>'}</div>`;
 }
@@ -752,9 +835,9 @@ function vPrint(){
  <select id="swapRange" aria-label="Swap window">${opts([['24','24h swaps'],['72','3d swaps'],['168','7d swaps']],S.swapRange)}</select><button class="pri" data-act="swaps" ${S.busy?'disabled':''}>Analyze swaps</button></div>${busyBox('hist')}${busyBox('swap')}
  ${se?.errs?.length?`<div class="note">${se.errs.map(esc).join('<br>')}</div>`:''}</div></div>
  <h2>Four questions before you deposit</h2>${answers(c)}
- <h2>Pools run by ${esc(label(c))}</h2><div class="card tw"><table><tr><th>Pair</th><th>Chain</th><th>Tier</th><th>Status</th><th class="n">TVL</th><th class="n">Curator share</th><th class="n">Min margin</th><th class="n">Spread mult.</th><th class="n">Max age</th><th class="n">Stop-loss</th><th>Pricing</th><th class="n">Markout 7d·5m</th></tr>
+ <h2>Pools run by ${esc(label(c))}</h2><div class="card tw"><table><tr><th>Pair</th><th>Chain</th><th>Tier</th><th>Status</th><th>Stock oracle</th><th class="n">TVL</th><th class="n">Curator share</th><th class="n">Min margin</th><th class="n">Spread mult.</th><th class="n">Max age</th><th class="n">Stop-loss</th><th>Pricing</th><th class="n">Markout 7d·5m</th></tr>
  ${[...c.pools].sort((a,b)=>tvlOf(b)-tvlOf(a)).map(p=>{const d=p.priceProviderDetails||{},t=p.classificationSummary?.tierQualification,m=num(p.markoutByWindow?.['7d']?.byHorizon?.['5m']?.aprBps),dd=num(p.extensionDetails?.stopLoss?.drawdownE6),ok=p.priceProviderStatus==='healthy'&&!p.pauseLevel;
- return`<tr><td><b>${esc(p.pair)}</b> <span class="addr">${adLink(p.cid,p.poolAddress)}</span></td><td>${CHAINS[p.cid].name}</td><td><span class="tag ${{green:'g',yellow:'y',red:'r',black:'r'}[t]||''}">${esc(t||'unknown')}</span></td><td><span class="tag ${ok?'g':'r'}">${esc(p.pauseLevel?'paused L'+p.pauseLevel:p.priceProviderStatus)}</span></td><td class="n">${usd(num(p.tvlFiat))}</td><td class="n">${num(p.spreadAdminFeeE6)==null?'—':fx(p.spreadAdminFeeE6/1e4)+'%'}</td><td class="n">${num(d.minMargin)==null?'—':fx(d.minMargin/1e14,3)+' bps'}</td><td class="n">${num(d.baseSpreadMult)==null?'—':fx(d.baseSpreadMult/1e18)+'/'+fx(d.quoteSpreadMult/1e18)+'×'}</td><td class="n">${maxStale(p)==null?'—':maxStale(p)+'s'}</td><td class="n">${dd==null?'none':fx(dd/1e4,1)+'%'}</td><td>${p.lockedPricing?'<span class="tag g">locked</span>':`<span class="tag y">mutable · ${dur(num(p.priceProviderCooldownSecs))} delay</span>`}${p.priceProviderChange?' <span class="tag r">change pending</span>':''}</td><td class="n">${m==null?'—':fx(m/100,1)+'%'}</td></tr>`}).join('')}</table></div>
+ return`<tr><td><b>${esc(p.pair)}</b> <span class="addr">${adLink(p.cid,p.poolAddress)}</span></td><td>${CHAINS[p.cid].name}</td><td><span class="tag ${{green:'g',yellow:'y',red:'r',black:'r'}[t]||''}">${esc(t||'unknown')}</span></td><td><span class="tag ${ok?'g':'r'}">${esc(p.pauseLevel?'paused L'+p.pauseLevel:p.priceProviderStatus)}</span></td><td>${stockCell(p)}</td><td class="n">${usd(num(p.tvlFiat))}</td><td class="n">${num(p.spreadAdminFeeE6)==null?'—':fx(p.spreadAdminFeeE6/1e4)+'%'}</td><td class="n">${num(d.minMargin)==null?'—':fx(d.minMargin/1e14,3)+' bps'}</td><td class="n">${num(d.baseSpreadMult)==null?'—':fx(d.baseSpreadMult/1e18)+'/'+fx(d.quoteSpreadMult/1e18)+'×'}</td><td class="n">${maxStale(p)==null?'—':maxStale(p)+'s'}</td><td class="n">${dd==null?'none':fx(dd/1e4,1)+'%'}</td><td>${p.lockedPricing?'<span class="tag g">locked</span>':`<span class="tag y">mutable · ${dur(num(p.priceProviderCooldownSecs))} delay</span>`}${p.priceProviderChange?' <span class="tag r">change pending</span>':''}</td><td class="n">${m==null?'—':fx(m/100,1)+'%'}</td></tr>`}).join('')}</table></div>
  <h2>Onchain behavior timeline</h2>
  ${!h?'<div class="card mut">Press “Scan history” to read this curator’s events from public RPC nodes.</div>':`${h.complete?'':`<div class="note">Partial scan. ${h.errs.map(esc).join(' · ')}. To fix this, put your own archive RPC first under <a href="#" data-tab="settings">Settings</a>.</div>`}<div class="card tw">${h.events.length?`<table><tr><th>Time (UTC)</th><th>Pool</th><th>Type</th><th>Change</th><th>Direction</th><th>Tx</th></tr>${h.events.slice(0,200).map(e=>`<tr><td>${e.exact?'':'≈ '}${new Date(e.ts*1000).toISOString().slice(0,16).replace('T',' ')}</td><td>${esc(e.pool)}</td><td><span class="tag">${e.initial?'setup':e.cat}</span></td><td>${esc(e.title)}</td><td>${e.initial||e.dir==='neutral'?'':`<span class="tag ${dirTag[e.dir]||''}">${e.dir==='adverse'?'against LPs':e.dir==='friendly'?'favors LPs':e.dir}</span>`}</td><td>${txLink(e.cid,e.tx)}</td></tr>`).join('')}</table>`:'<div style="padding:18px" class="mut">No matching events in the scanned range.</div>'}</div><div class="sm mut">${h.events.length} events · about ${fx(h.days,1)} days covered · scanned ${ago(h.at)}${h.events.length>200?' · showing newest 200, export for all':''}</div>`}`;
 }
@@ -776,7 +859,10 @@ function vLive(){
 }
 function vMethod(){return`<div class="card"><h3>Where the numbers come from</h3><ul>
 <li><b>Metric public API</b> (<a href="https://docs.metric.xyz/reference/api" target="_blank" rel="noopener">docs</a>): <code>/public/v1/evm/{chain}/metadata?include24h=true</code> for curators, fees, price provider settings, extensions, tiers, TVL, volume and markout; <code>/bid_ask/batch</code> for live quotes (public; an optional Trading API key under Settings raises the rate limit). Public chains: Ethereum, BNB Chain, Robinhood.</li>
-<li><b>Onchain events</b> via public JSON-RPC, since the documented API pages used here list no history endpoint. Event signatures come from Metric’s published contracts and SDK.</li></ul></div>
+<li><b>Onchain events</b> via public JSON-RPC, since the documented API pages used here list no history endpoint. Event signatures come from Metric’s published contracts and SDK.</li>
+<li><b>Stock oracle check</b> (BNB Chain and Robinhood), read with <code>eth_call</code>: a pool counts as a stock pool when its base token answers <code>uiMultiplier()</code> and the issuer’s halt getter. It passes when its price provider reads the Multiplier Oracle <code>0x6c38232B0597ef335bCdC86029cDc9e23A17F166</code> with a feed bound to that token and the current adapter (BStockParams <code>0xaA1AE94f4Dc01134788B5f287476B3842334eB75</code>, RobinhoodStockTokenParams <code>0x6aeAD2Dd4cA8F30B1720ec3a7b5852A4787032A0</code>). From 23 December 2026 Metric marks bStock pools without the Multiplier Oracle Red. This check does not change the style score.</li>
+<li><b>Markout</b>, not fee APR: Metric has deprecated the fee APR fields and this page does not read them. It does not compute fills from depth either.</li>
+<li><b>Not covered:</b> Base, including its B20 stock adapter. New anchored providers come from AnchoredProviderFactory <code>0x68c719EfA61e067330cCBBA648BD1310E79e4399</code>; existing pools and providers keep working.</li></ul></div>
 <div class="card" style="margin-top:14px"><h3>Scoring (0–100, higher is more LP-protective)</h3><ul>
 <li><b>Fee fairness</b> = 100 × (1 − share / 30%), TVL-weighted; −10 if a curator notional fee is on; −15 per scanned fee increase. The 30% scale is this tool’s choice.</li>
 <li><b>Volatility defense</b> = 50 + 50 × log2(volatile spread / calm spread). Onchain: opposite-direction swaps within 60s give an effective half spread; hourly buckets are ranked by realized volatility and the top third is compared with the bottom third (up to 5 highest-volume pools). It includes price impact and price drift, so treat it as an estimate. Fallback: live samples in 5-minute buckets.</li>
@@ -827,7 +913,7 @@ document.addEventListener('click',e=>{
   const api_=$('#cfgApi').value.trim();if(!okUrl(api_))return toast('API URL must start with http:// or https://');
   const rpc_={};for(const id of Object.keys(CHAINS)){rpc_[id]=$('#cfgRpc'+id).value.split(/\s+/).filter(okUrl);if(!rpc_[id].length)return toast(CHAINS[id].name+' needs at least one valid RPC URL.')}
   const o={api:api_,apiKey:$('#cfgKey').value.trim(),refreshSeconds:Math.max(10,+$('#cfgRef').value||30),rpc:rpc_};
-  store.set('cfg',o);Object.assign(CONFIG,JSON.parse(JSON.stringify(CONFIG_DEFAULT)));applyCfg(o);
+  S.stock={};store.set('cfg',o);Object.assign(CONFIG,JSON.parse(JSON.stringify(CONFIG_DEFAULT)));applyCfg(o);
   toast('Settings saved. Reloading data…');S.error=null;load();render();
  }
  else if(d.act==='resetCfg'){store.del('cfg');Object.assign(CONFIG,JSON.parse(JSON.stringify(CONFIG_DEFAULT)));toast('Defaults restored. Reloading data…');S.error=null;load();render()}
@@ -838,7 +924,7 @@ document.addEventListener('click',e=>{
  else if(d.act==='stop'&&S.busy)S.busy.stop=true;
  else if(d.act==='live')toggleLive();
  else if(d.act==='clear'){S.live={};store.set('live',{});S.curators.forEach(score);render()}
- else if(d.act==='export'){const c=cur(),blob=new Blob([JSON.stringify({curator:label(c),admins:[...c.admins],source:S.source,exportedAt:new Date().toISOString(),scores:c.ax,volatilityResponse:c.widen,history:S.hist[c.id]||null,pools:c.pools},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='curator-fingerprint-'+label(c).replace(/[^\w.-]+/g,'_').slice(0,40)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ else if(d.act==='export'){const c=cur(),blob=new Blob([JSON.stringify({curator:label(c),admins:[...c.admins],source:S.source,exportedAt:new Date().toISOString(),scores:c.ax,volatilityResponse:c.widen,history:S.hist[c.id]||null,pools:c.pools.map(p=>({...p,stockOracleCheck:stockOf(p)||null}))},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='curator-fingerprint-'+label(c).replace(/[^\w.-]+/g,'_').slice(0,40)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 });
 addEventListener('hashchange',()=>{const t=S.tab,s=S.sel;readHash();if(S.tab!==t||S.sel!==s){if(!S.curators.find(c=>c.id===S.sel))S.sel=s;render();scrollTo(0,0)}});
 document.addEventListener('pointerdown',e=>{if(e.target.tagName==='SELECT')delete e.target.dataset.done});
