@@ -354,8 +354,10 @@ async function checkStock(p){
  return{st:'ok',why:'current adapter '+short(adapter)};
 }
 const skey=p=>pkey(p)+':'+low(p.priceProviderAddress);
-const stockOf=p=>S.stock[skey(p)]?.res;
-const isBad=p=>p.cid===56&&stockOf(p)?.st==='missing';
+// Metric's own verdict from the metadata, used even when no RPC answers
+const apiFlag=p=>{const c=(p.classificationSummary?.reasonCodes||[]).find(c=>c==='multiplier_token_unscaled'||c==='multiplier_feed_miswired');return c?{st:'missing',why:'Metric reports '+c}:null};
+const stockOf=p=>apiFlag(p)||S.stock[skey(p)]?.res;
+const isBad=p=>!!STOCKS[p.cid]&&stockOf(p)?.st==='missing';
 let stockBusy=false;
 async function checkStocks(){
  if(stockBusy||!S.pools.length)return;stockBusy=true;
@@ -370,14 +372,16 @@ async function checkStocks(){
  if(changed&&!S.busy)refreshView(false);
 }
 function stockAlert(){
- const b=S.pools.filter(p=>p.cid===56&&STOCKS[56]),bad=b.filter(isBad);
+ const b=S.pools.filter(p=>STOCKS[p.cid]),bad=b.filter(p=>p.cid===56&&isBad(p)),rh=b.filter(p=>p.cid===4663&&isBad(p));
+ const names=l=>l.map(p=>`${esc(p.pair)} ${adLink(p.cid,p.poolAddress)} (${esc(p.verifiedAdmin&&p.adminUsername||short(p.admin))})`).join(' · ');
  const unread=b.filter(p=>stockOf(p)?.st==='unknown').length,pending=b.filter(p=>!stockOf(p)).length;
  let h='';
  if(bad.length){
   const days=Math.ceil((STOCKS[56].red-Date.now())/864e5);
-  h+=`<div class="note err"><b>${bad.length} bStock pool(s) on BNB Chain are not priced through the Multiplier Oracle.</b> ${days>0?`From 23 December 2026 (${days} day(s) left) Metric will mark them Red.`:'Since 23 December 2026 Metric marks them Red.'}<br>${bad.map(p=>`${esc(p.pair)} ${adLink(56,p.poolAddress)} (${esc(p.verifiedAdmin&&p.adminUsername||short(p.admin))})`).join(' · ')}</div>`;
+  h+=`<div class="note err"><b>${bad.length} bStock pool(s) on BNB Chain are not priced through the Multiplier Oracle.</b> ${days>0?`From 23 December 2026 (${days} day(s) left) Metric will mark them Red.`:'Since 23 December 2026 Metric marks them Red.'}<br>${names(bad)}</div>`;
  }
- if(unread&&!pending)h+=`<div class="note">The bStock oracle check could not be completed for ${unread} BNB Chain pool(s). Do not read the absence of a warning as a pass.</div>`;
+ if(rh.length)h+=`<div class="note err"><b>${rh.length} stock pool(s) on Robinhood Chain are not correctly priced through the Multiplier Oracle.</b> Metric’s tier rules rate such pools High Risk (Red) now.<br>${names(rh)}</div>`;
+ if(unread&&!pending)h+=`<div class="note">The stock oracle check could not be completed for ${unread} BNB Chain or Robinhood pool(s). Do not read the absence of a warning as a pass.</div>`;
  return h;
 }
 function stockCell(p){
@@ -385,14 +389,14 @@ function stockCell(p){
  const r=stockOf(p);
  if(!r)return'<span class="mut sm">checking…</span>';
  if(r.st==='none')return'<span class="mut">—</span>';
- const [cls,txt]={ok:['g','Multiplier Oracle'],old:['y','old adapter'],missing:[p.cid===56?'r':'y','no Multiplier Oracle'],unknown:['y','not verified']}[r.st];
+ const [cls,txt]={ok:['g','Multiplier Oracle'],old:['y','old adapter'],missing:['r','no Multiplier Oracle'],unknown:['y','not verified']}[r.st];
  return`<span class="tag ${cls}" title="${esc(r.why)}">${txt}</span>`;
 }
 
 /* ---------- scoring ---------- */
 const label=c=>c.name||short([...c.admins][0]);
 const tvlOf=p=>num(p.tvlFiat)||0;
-function maxStale(p){const d=p.priceProviderDetails;if(!d)return null;const v=[num(d.baseMaxStaleness)];if(num(d.quoteMaxStaleness)!=null&&d.feedMode==='synthetic')v.push(num(d.quoteMaxStaleness));let x=v.filter(n=>n!=null);if(!x.length&&num(d.maxRefStaleness)!=null)x=[num(d.maxRefStaleness)];return x.length?Math.max(...x):null}
+function maxStale(p){const d=p.priceProviderDetails;if(!d)return null;const v=[num(d.baseMaxStaleness)];if(num(d.quoteMaxStaleness)!=null&&d.feedMode==='synthetic')v.push(num(d.quoteMaxStaleness));let x=v.filter(n=>n!=null);if(!x.length&&num(d.maxRefStaleness)!=null)x=[num(d.maxRefStaleness)];if(!x.length&&num(d.maxTimeDelta)!=null)x=[num(d.maxTimeDelta)];return x.length?Math.max(...x):null}
 function safeguards(p){
  const e=p.extensionDetails||{};let s=0;
  const dd=num(e.stopLoss?.drawdownE6);if(dd!=null&&dd>0&&dd<1e6)s+=20+20*(1-Math.min(dd/2e5,1));
@@ -800,7 +804,7 @@ function vCurators(){
  <div class="ledger">${l.map((c,i)=>`<article class="cur" style="--i:${Math.min(i,10)}" data-open="${esc(c.id)}" tabindex="0">
  <canvas data-print="${esc(c.id)}"></canvas>
  <div style="min-width:0"><div class="name">${esc(label(c))}</div><div class="addr">${short([...c.admins][0])}${c.admins.size>1?' +'+(c.admins.size-1):''}, ${c.pools.length} pool${c.pools.length>1?'s':''} on ${c.chains.map(i=>CHAINS[i].name).join(', ')}</div>
- <div class="row" style="gap:4px;margin-top:6px"><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${c.arch.slice(0,3).map(t=>`<span class="tag c">${t}</span>`).join('')}${c.pools.some(isBad)?'<span class="tag r">bStock without Multiplier Oracle</span>':''}</div></div>
+ <div class="row" style="gap:4px;margin-top:6px"><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${c.arch.slice(0,3).map(t=>`<span class="tag c">${t}</span>`).join('')}${c.pools.some(isBad)?'<span class="tag r">Stock pool without Multiplier Oracle</span>':''}</div></div>
  <div class="ring" style="--v:${c.align??0}" title="Style score, ${c.known} of 6 metrics"><b>${c.align==null?'—':Math.round(c.align)}<small>${c.known}/6</small></b></div>
  <div class="m">TVL<b>${usd(c.tvl)}</b></div><div class="m">Curator share<b>${pct(c.share)}</b></div><div class="m">Max price age<b>${c.stale==null?'—':fx(c.stale,0)+'s'}</b></div><div class="m">Markout APR<b style="color:${c.markout>0?'var(--mint)':c.markout<0?'var(--rd)':'inherit'}">${c.markout==null?'—':fx(c.markout/100,1)+'%'}</b></div></article>`).join('')||'<div class="card mut">No curator matches this filter.</div>'}</div>`;
 }
@@ -813,7 +817,7 @@ function answers(c){
   w?`Effective half spread ${fx(w.calm)} bps in calm periods vs ${fx(w.wild)} bps in volatile ones (${fx(w.ratio)}×). Source: ${w.src}, ${w.buckets} time buckets across ${w.pools} pool(s).`:'Run “Analyze swaps” or collect samples in Live Monitor.',h?`Manual changes found: ${wd} widening, ${tg} tightening.`:'']);
  const fe=ev.filter(e=>e.cat==='fee');
  A.push(['Do they change fees against LPs?',!h?'History not scanned':c.adverseFee?`Yes, ${c.adverseFee} adverse change(s)`:fe.length?(c.friendlyFee===fe.length?'No, changes favored LPs':'Changed, direction partly unknown'):(h.complete?'No fee changes found':'None found (partial scan)'),
-  `Current TVL-weighted curator share of spread: ${pct(c.share)}. Notional fee: ${pct(c.notional,4)}.`,h?`${fe.length} fee change(s): ${c.adverseFee} raised, ${c.friendlyFee} lowered. A higher curator share reduces LP returns.`:'Run “Scan history”.']);
+  `Current TVL-weighted curator share of spread: ${pct(c.share)}. Curator notional fee: ${pct(c.notional,4)} (Metric currently caps it at 0%).`,h?`${fe.length} fee change(s): ${c.adverseFee} raised, ${c.friendlyFee} lowered. A higher curator share reduces LP returns.`:'Run “Scan history”.']);
  const st=ev.filter(e=>e.cat==='stale'),pz=ev.filter(e=>e.cat==='pause').length,bad=c.pools.filter(p=>p.priceProviderStatus!=='healthy').length;
  A.push(['How do they react when the feed slows?',c.stale==null?'Staleness limit not published':c.stale<=30?'Halt quickly':c.stale<=300?'Allow a moderate delay':'Keep quoting on old prices',
   `Quoting halts once the reference price is older than about ${c.stale==null?'—':fx(c.stale,0)+'s'} (TVL-weighted). Right now ${bad} of ${c.pools.length} pool(s) report a non-healthy status.`,
@@ -860,11 +864,11 @@ function vLive(){
 function vMethod(){return`<div class="card"><h3>Where the numbers come from</h3><ul>
 <li><b>Metric public API</b> (<a href="https://docs.metric.xyz/reference/api" target="_blank" rel="noopener">docs</a>): <code>/public/v1/evm/{chain}/metadata?include24h=true</code> for curators, fees, price provider settings, extensions, tiers, TVL, volume and markout; <code>/bid_ask/batch</code> for live quotes (public; an optional Trading API key under Settings raises the rate limit). Public chains: Ethereum, BNB Chain, Robinhood.</li>
 <li><b>Onchain events</b> via public JSON-RPC, since the documented API pages used here list no history endpoint. Event signatures come from Metric’s published contracts and SDK.</li>
-<li><b>Stock oracle check</b> (BNB Chain and Robinhood), read with <code>eth_call</code>: a pool counts as a stock pool when its base token answers <code>uiMultiplier()</code> and the issuer’s halt getter. It passes when its price provider reads the Multiplier Oracle <code>0x6c38232B0597ef335bCdC86029cDc9e23A17F166</code> with a feed bound to that token and the current adapter (BStockParams <code>0xaA1AE94f4Dc01134788B5f287476B3842334eB75</code>, RobinhoodStockTokenParams <code>0x6aeAD2Dd4cA8F30B1720ec3a7b5852A4787032A0</code>). From 23 December 2026 Metric marks bStock pools without the Multiplier Oracle Red. This check does not change the style score.</li>
+<li><b>Stock oracle check</b> (BNB Chain and Robinhood), read with <code>eth_call</code>: a pool counts as a stock pool when its base token answers <code>uiMultiplier()</code> and the issuer’s halt getter. It passes when its price provider reads the Multiplier Oracle <code>0x6c38232B0597ef335bCdC86029cDc9e23A17F166</code> with a feed bound to that token and the current adapter (BStockParams <code>0xaA1AE94f4Dc01134788B5f287476B3842334eB75</code>, RobinhoodStockTokenParams <code>0x6aeAD2Dd4cA8F30B1720ec3a7b5852A4787032A0</code>). Metric rates Robinhood stock pools that bypass the Multiplier Oracle High Risk (Red) now, and bStock pools from 23 December 2026. Its own reason codes <code>multiplier_token_unscaled</code> and <code>multiplier_feed_miswired</code> are shown even if no RPC answers. This check does not change the style score.</li>
 <li><b>Markout</b>, not fee APR: Metric has deprecated the fee APR fields and this page does not read them. It does not compute fills from depth either.</li>
 <li><b>Not covered:</b> Base, including its B20 stock adapter. New anchored providers come from AnchoredProviderFactory <code>0x68c719EfA61e067330cCBBA648BD1310E79e4399</code>; existing pools and providers keep working.</li></ul></div>
 <div class="card" style="margin-top:14px"><h3>Scoring (0–100, higher is more LP-protective)</h3><ul>
-<li><b>Fee fairness</b> = 100 × (1 − share / 30%), TVL-weighted; −10 if a curator notional fee is on; −15 per scanned fee increase. The 30% scale is this tool’s choice.</li>
+<li><b>Fee fairness</b> = 100 × (1 − share / 30%), TVL-weighted; −10 if a curator notional fee is on (currently capped at 0% by Metric); −15 per scanned fee increase. The 30% scale is this tool’s choice.</li>
 <li><b>Volatility defense</b> = 50 + 50 × log2(volatile spread / calm spread). Onchain: opposite-direction swaps within 60s give an effective half spread; hourly buckets are ranked by realized volatility and the top third is compared with the bottom third (up to 5 highest-volume pools). It includes price impact and price drift, so treat it as an estimate. Fallback: live samples in 5-minute buckets.</li>
 <li><b>Stale-feed caution</b> = 100 × (1 − ln(1+age) / ln(3601)), using the provider’s per-leg max staleness; −10 per scanned loosening.</li>
 <li><b>LP safeguards</b> = stop-loss (20–40, tighter drawdown scores more) + velocity guard (20) + locked pricing (25) + verified curator (15).</li>
