@@ -133,14 +133,11 @@ li{margin:5px 0 5px 18px}
 .quiet .view,.quiet .bar i,.quiet .radar polygon{animation:none!important}
 input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--pk)}
 .weight{margin:10px 0}.weight .h{display:flex;justify-content:space-between;font-weight:600}
-.rank{display:grid;grid-template-columns:30px 62px minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:10px;cursor:pointer}
+.rank{display:grid;grid-template-columns:30px 62px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px;cursor:pointer}
 .rank>.n{font:800 18px var(--disp);color:var(--mut)}.rank:first-child{border-color:var(--cy);box-shadow:0 0 30px -12px var(--cy)}
 .rank .tag{white-space:normal}
 .check{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
-.badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--pk);color:#160b33;font-size:11px;font-weight:700}
-.star.on{color:var(--am);border-color:var(--am)}
-.feed{display:flex;flex-direction:column;gap:8px}.feed .card{padding:12px 16px}.feed .new{border-color:var(--cy)}
-@media(max-width:640px){.rank{grid-template-columns:22px 62px minmax(0,1fr)}.rank>button{grid-column:3}}
+@media(max-width:640px){.rank{grid-template-columns:22px 62px minmax(0,1fr)}}
 @media(max-width:980px){header{position:static;flex-wrap:wrap}nav{order:3;width:100%}}
 @media(max-width:640px){.hero{padding:22px 16px}#heroPrint{height:330px}.orbit{display:none}.cur{gap:10px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -205,10 +202,10 @@ function applyCfg(o){
  if(o.rpc)for(const id of Object.keys(CONFIG.rpc)){const l=(o.rpc[id]||[]).filter(okUrl).map(u=>u.trim());if(l.length)CONFIG.rpc[id]=l}
 }
 applyCfg(store.get('cfg',null));
-/* deep links: #curators, #print/<curator id>, #match, #watch, #compare, #live, #method, #settings */
+/* deep links: #curators, #print/<curator id>, #match, #compare, #live, #method, #settings */
 function readHash(){
  const [t,...rest]=decodeURIComponent(location.hash.slice(1)).split('/');
- if(['curators','print','match','watch','compare','live','method','settings'].includes(t)){S.tab=t;if(t==='print'&&rest.length)S.sel=rest.join('/')}
+ if(['curators','print','match','compare','live','method','settings'].includes(t)){S.tab=t;if(t==='print'&&rest.length)S.sel=rest.join('/')}
 }
 let hashInit=false;
 function writeHash(){const h='#'+S.tab+(S.tab==='print'&&S.sel?'/'+encodeURIComponent(S.sel):'');if(location.hash!==h)try{history[hashInit?'pushState':'replaceState'](null,'',h)}catch{}hashInit=true}
@@ -273,7 +270,7 @@ async function load(){
  if(S.busy){schedule(5);return}
  S.loading=false;
  if(pools.length){
-  ingest(pools.concat(old),'Live Metric API');detectChanges(pools);S.error=fails.length?{partial:fails}:null;
+  ingest(pools.concat(old),'Live Metric API');S.error=fails.length?{partial:fails}:null;
   setStatus(fails.length?'Partly updated':'Live',true);refreshView(first);checkStocks();
  }else if(S.pools.length){S.error={stale:fails};setStatus('Update failed',false);refreshView(false)}
  else{S.error={fatal:fails.length?fails:['The API returned no pools.']};setStatus('Offline · retrying',false);render()}
@@ -760,7 +757,7 @@ function radar(list){
 }
 
 /* ---------- views ---------- */
-const TABS=[['curators','Curators'],['print','Fingerprint'],['match','Match Me'],['watch','Change Radar'],['compare','Compare'],['live','Live Monitor'],['method','Methodology'],['settings','Settings']];
+const TABS=[['curators','Curators'],['print','Fingerprint'],['match','Match Me'],['compare','Compare'],['live','Live Monitor'],['method','Methodology'],['settings','Settings']];
 let tickFor=null,counted=null,entered=null;
 function ticker(){
  if(tickFor===S.pools)return;tickFor=S.pools;
@@ -774,8 +771,7 @@ function countUp(){
  const step=t=>{const k=Math.min(1,(t-t0)/1100),q=1-(1-k)**3;els.forEach((e,i)=>e.textContent=k<1?goal[i].replace(/[\d.]+/,n=>(n*q).toFixed((n.split('.')[1]||'').length)):goal[i]);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
 }
 function render(){
- if(S.tab==='watch')markSeen();
- $('#nav').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}${k==='watch'&&unseen()?`<span class="badge">${unseen()}</span>`:''}</button>`).join('');
+ $('#nav').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('');
  const C=S.curators;
  hero();
  let al='';
@@ -784,7 +780,7 @@ function render(){
  if(S.error?.partial)al=`<div class="note">Some chains failed to load: ${S.error.partial.map(esc).join(' · ')}</div>`;
  $('#alert').innerHTML=al+stockAlert();
  const f=document.activeElement?.id,pos=document.activeElement?.selectionStart;
- const v={curators:vCurators,print:vPrint,match:vMatch,watch:vWatch,compare:vCompare,live:vLive,method:vMethod,settings:vSettings}[S.tab];
+ const v={curators:vCurators,print:vPrint,match:vMatch,compare:vCompare,live:vLive,method:vMethod,settings:vSettings}[S.tab];
  const m=$('#main'),same=m.dataset.view===S.tab;
  m.innerHTML=`<div class="${same?'':'view'}">${S.loading&&S.tab!=='method'&&S.tab!=='settings'?'<div class="sk"></div>'.repeat(4):v()}</div>`;m.dataset.view=S.tab;
  writeHash();
@@ -842,7 +838,7 @@ function vPrint(){
  const c=S.curators.find(c=>c.id===S.sel);if(!c)return empty();
  const h=S.hist[c.id],se=S.swaps['err-'+c.id],opt=[...S.curators].sort((a,b)=>b.tvl-a.tvl).map(o=>`<option value="${esc(o.id)}" ${o===c?'selected':''}>${esc(label(o))} · ${usd(o.tvl)}</option>`).join('');
  const dirTag={adverse:'r',friendly:'g',wider:'c',tighter:'y'};
- return`<div class="row" style="justify-content:space-between"><div class="row"><select id="pick" aria-label="Curator">${opt}</select><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${[...c.admins].map(a=>`<span class="addr">${adLink(c.pools.find(p=>p.admin===a).cid,a)}</span>`).join(' ')}</div><div class="row">${watchBtn(c)}<button class="pri" data-act="card">Share card (PNG)</button><button data-act="export">Export JSON</button></div></div>
+ return`<div class="row" style="justify-content:space-between"><div class="row"><select id="pick" aria-label="Curator">${opt}</select><span class="tag ${c.verified?'g':'y'}">${c.verified?'Verified':'Unverified'}</span>${[...c.admins].map(a=>`<span class="addr">${adLink(c.pools.find(p=>p.admin===a).cid,a)}</span>`).join(' ')}</div><div class="row"><button class="pri" data-act="card">Share card (PNG)</button><button data-act="export">Export JSON</button></div></div>
  <div class="two" style="margin-top:14px"><div class="fpbox"><canvas id="fp" data-big="${esc(c.id)}" aria-label="Behavior fingerprint"></canvas><div class="row" style="justify-content:center">${c.arch.map(t=>`<span class="tag c">${t}</span>`).join('')}</div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3>Behavior metrics</h3><span class="mut sm">Style score <b style="color:var(--tx);font:800 24px var(--disp)">${c.align==null?'—':Math.round(c.align)}</b> / 100 · ${c.known} of 6 measured</span></div>
  ${AXES.map(a=>{const v=c.ax[a.k];return`<div class="axis"><div class="h"><span>${a.n}</span><b>${v==null?'<span class="tag y">no data</span>':Math.round(v)}</b></div><div class="bar">${v==null?'':`<i style="width:${v}%"></i>`}</div><div class="sm mut">${a.d}</div></div>`}).join('')}
@@ -878,7 +874,6 @@ function vMethod(){return`<div class="card"><h3>Where the numbers come from</h3>
 <li><b>Onchain events</b> via public JSON-RPC, since the documented API pages used here list no history endpoint. Event signatures come from Metric’s published contracts and SDK.</li>
 <li><b>Stock oracle check</b> (BNB Chain and Robinhood), read with <code>eth_call</code>: a pool counts as a stock pool when its base token answers <code>uiMultiplier()</code> and the issuer’s halt getter. It passes when its price provider reads the Multiplier Oracle <code>0x6c38232B0597ef335bCdC86029cDc9e23A17F166</code> with a feed bound to that token and the current adapter (BStockParams <code>0xaA1AE94f4Dc01134788B5f287476B3842334eB75</code>, RobinhoodStockTokenParams <code>0x6aeAD2Dd4cA8F30B1720ec3a7b5852A4787032A0</code>). Metric rates Robinhood stock pools that bypass the Multiplier Oracle High Risk (Red) now, and bStock pools from 23 December 2026. Its own reason codes <code>multiplier_token_unscaled</code> and <code>multiplier_feed_miswired</code> are shown even if no RPC answers. This check does not change the style score.</li>
 <li><b>Match Me</b>: your fit is the weighted mean of the axes you care about, over measured axes only. A curator needs at least 60% of your total weight measured to be ranked.</li>
-<li><b>Change Radar</b>: compares each load of the public metadata with the last snapshot saved in this browser. It only sees changes between two loads (not what happened in between), and only alerts while the page is open. Use “Scan history” for the onchain record.</li>
 <li><b>Markout</b>, not fee APR: Metric has deprecated the fee APR fields and this page does not read them. It does not compute fills from depth either.</li>
 <li><b>Not covered:</b> Base, including its B20 stock adapter. New anchored providers come from AnchoredProviderFactory <code>0x68c719EfA61e067330cCBBA648BD1310E79e4399</code>; existing pools and providers keep working.</li></ul></div>
 <div class="card" style="margin-top:14px"><h3>Scoring (0–100, higher is more LP-protective)</h3><ul>
@@ -938,7 +933,7 @@ function matchList(){
  const rows=ranked.slice(0,10).map((r,i)=>{
   const good=[...r.known].filter(x=>x.v>=60).sort((a,b)=>b.w*b.v-a.w*a.v).slice(0,2),weak=[...r.known].filter(x=>x.v<45).sort((a,b)=>b.w*(100-b.v)-a.w*(100-a.v))[0],miss=r.parts.filter(x=>x.v==null);
   return`<article class="card rank" tabindex="0" data-open="${esc(r.c.id)}"><span class="n">${i+1}</span><div class="ring" style="--v:${r.fit}"><b>${Math.round(r.fit)}<small>fit</small></b></div>
-  <div style="min-width:0"><div class="name">${esc(label(r.c))}</div><div class="row" style="gap:4px;margin-top:5px">${good.map(x=>`<span class="tag g">${x.a.n} ${Math.round(x.v)}</span>`).join('')}${weak?`<span class="tag r">Weak: ${weak.a.n} ${Math.round(weak.v)}</span>`:''}${miss.length?`<span class="tag y">Not measured: ${miss.map(x=>x.a.n).join(', ')}</span>`:''}</div></div>${watchBtn(r.c)}</article>`}).join('');
+  <div style="min-width:0"><div class="name">${esc(label(r.c))}</div><div class="row" style="gap:4px;margin-top:5px">${good.map(x=>`<span class="tag g">${x.a.n} ${Math.round(x.v)}</span>`).join('')}${weak?`<span class="tag r">Weak: ${weak.a.n} ${Math.round(weak.v)}</span>`:''}${miss.length?`<span class="tag y">Not measured: ${miss.map(x=>x.a.n).join(', ')}</span>`:''}</div></div></article>`}).join('');
  return(rows||'<div class="card mut">No curator passes these filters with enough measured data.</div>')+(thin.length?`<div class="sm mut">${thin.length} curator(s) left unranked: less than 60% of what you weighted is measured. Scan their history or analyze swaps to include them.</div>`:'');
 }
 function vMatch(){
@@ -951,80 +946,6 @@ function vMatch(){
  ${chk('verified','Verified curators only')}${chk('stop','Must have a stop-loss pool')}${chk('safeStock','Hide curators with stock pools lacking the Multiplier Oracle')}
  <div class="sm mut">The fit score describes style, not expected returns. Not financial advice.</div></div>
  <div id="matches" style="min-width:0">${matchList()}</div></div>`;
-}
-
-/* ---------- change radar ---------- */
-const W={snap:store.get('snap',{}),log:store.get('chg',[]),seen:store.get('chgSeen',0),watch:store.get('watch',[]),only:false};
-const unseen=()=>W.log.filter(e=>e.at>W.seen).length;
-let lastSeenMark=W.seen;
-function markSeen(){if(!unseen())return;lastSeenMark=W.seen;W.seen=Date.now();store.set('chgSeen',W.seen)}
-const curOf=p=>S.curators.find(c=>c.pools.some(x=>pkey(x)===pkey(p)));
-const watchBtn=c=>{const on=W.watch.includes(c.id);return`<button class="star ${on?'on':''}" data-watch="${esc(c.id)}" aria-pressed="${on}">${on?'★ Watching':'☆ Watch'}</button>`};
-function toggleWatch(id){const i=W.watch.indexOf(id);i>=0?W.watch.splice(i,1):W.watch.push(id);store.set('watch',W.watch);render()}
-function snapOf(p){
- const d=p.priceProviderDetails||{},e=p.extensionDetails;
- return{admin:low(p.admin)||null,share:num(p.spreadAdminFeeE6),notl:num(p.adminNotionalFeeE8),margin:num(d.minMargin),
-  bm:num(d.baseSpreadMult),qm:num(d.quoteSpreadMult),stale:maxStale(p),dd:e?num(e.stopLoss?.drawdownE6)??'none':null,
-  locked:p.lockedPricing==null?null:!!p.lockedPricing,prov:low(p.priceProviderAddress)||null,pending:!!p.priceProviderChange,
-  pause:num(p.pauseLevel)||0,status:p.priceProviderStatus||null,tier:p.classificationSummary?.tierQualification||null,tvl:num(p.tvlFiat)};
-}
-const TIER={green:0,yellow:1,red:2,black:3};
-const up=(a,b)=>b>a?'adverse':'friendly';
-// key: [label, formatter, direction]
-const FIELDS={
- share:['Curator spread share',v=>fx(v/1e4)+'%',up],
- notl:['Curator notional fee',v=>fx(v/1e6,4)+'%',up],
- margin:['Minimum margin',v=>fx(v/1e14,3)+' bps',(a,b)=>b>a?'wider':'tighter'],
- bm:['Base spread multiplier',v=>fx(v/1e18)+'×',(a,b)=>b>a?'wider':'tighter'],
- qm:['Quote spread multiplier',v=>fx(v/1e18)+'×',(a,b)=>b>a?'wider':'tighter'],
- stale:['Max accepted price age',v=>v+'s',up],
- dd:['Stop-loss drawdown',v=>v==='none'?'none':fx(v/1e4)+'%',(a,b)=>b==='none'?'adverse':a==='none'?'friendly':up(a,b)],
- locked:['Pricing',v=>v?'locked':'mutable',(a,b)=>b?'friendly':'adverse'],
- prov:['Price provider',short,()=>'check'],
- admin:['Pool admin',short,()=>'check'],
- pending:['Provider change pending',v=>v?'yes':'no',(a,b)=>b?'check':'neutral'],
- pause:['Pause level',v=>String(v),up],
- status:['Feed status',String,(a,b)=>b==='healthy'?'friendly':'adverse'],
- tier:['Metric tier',String,(a,b)=>TIER[a]==null||TIER[b]==null?'check':up(TIER[a],TIER[b])]
-};
-function detectChanges(pools){
- const known=new Set(Object.keys(W.snap).map(k=>k.split('-')[0])),found=[],now=Date.now();
- for(const p of pools){
-  const k=pkey(p),old=W.snap[k],neu=snapOf(p),c=curOf(p);
-  const add=(text,dir)=>found.push({at:now,cid:p.cid,pool:p.poolAddress,pair:p.pair,id:c?.id||'',who:c?label(c):short(p.admin),text,dir});
-  if(!old){if(known.has(String(p.cid)))add('New pool listed','check');W.snap[k]=neu;continue}
-  for(const [f,[n,fmt,dir]] of Object.entries(FIELDS)){
-   if(neu[f]==null){neu[f]=old[f];continue} // a field missing from one response is not a change
-   if(old[f]!=null&&old[f]!==neu[f])add(`${n}: ${fmt(old[f])} → ${fmt(neu[f])}`,dir(old[f],neu[f]));
-  }
-  // TVL keeps its reference point until it has moved 20%, so slow drains still show
-  if(neu.tvl==null||(old.tvl>1000&&Math.abs(neu.tvl/old.tvl-1)<.2))neu.tvl=old.tvl;
-  else if(old.tvl>1000)add(`TVL: ${usd(old.tvl)} → ${usd(neu.tvl)}`,'check');
-  W.snap[k]=neu;
- }
- store.set('snap',W.snap);
- if(!found.length)return;
- W.log=found.concat(W.log).slice(0,300);store.set('chg',W.log);
- const mine=found.filter(e=>W.watch.includes(e.id));
- if(mine.length){
-  const msg=`${mine[0].who} · ${mine[0].pair}: ${mine[0].text}${mine.length>1?` (+${mine.length-1} more)`:''}`;
-  toast('Watched curator changed. '+msg);
-  try{if(window.Notification&&Notification.permission==='granted')new Notification('Curator changed settings',{body:msg})}catch{}
- }
-}
-async function askNotify(){
- if(!window.Notification)return toast('This browser does not support notifications.');
- const r=await Notification.requestPermission();toast(r==='granted'?'Notifications on. They work while this page is open.':'Notifications were not allowed.');render();
-}
-function vWatch(){
- if(!S.curators.length)return empty();
- const list=W.log.filter(e=>!W.only||W.watch.includes(e.id)),cls={adverse:'r',friendly:'g',wider:'c',tighter:'y',check:'y'},txt={adverse:'against LPs',friendly:'favors LPs',check:'review'};
- const pend=S.pools.filter(p=>p.priceProviderChange),granted=window.Notification&&Notification.permission==='granted';
- return`<div class="card"><div class="row" style="justify-content:space-between"><div><h3>What changed since you last looked</h3><div class="sm mut">Tracking ${Object.keys(W.snap).length} pools · ${W.watch.length} curator(s) watched · checked every ${CONFIG.refreshSeconds}s while open</div></div>
- <div class="row"><button data-act="notify" ${granted?'disabled':''}>${granted?'Notifications on':'Notify me'}</button><button data-act="clearFeed">Clear feed</button></div></div>
- <label class="check"><input type="checkbox" id="onlyWatched" ${W.only?'checked':''}>Show watched curators only</label></div>
- ${pend.length?`<div class="note"><b>${pend.length} pool(s) have a price provider change pending.</b> Review before it takes effect: ${pend.slice(0,8).map(p=>`${esc(p.pair)} ${adLink(p.cid,p.poolAddress)}`).join(' · ')}</div>`:''}
- <div class="feed" style="margin-top:12px">${list.map(e=>`<div class="card ${e.at>lastSeenMark?'new':''}"><div class="row" style="justify-content:space-between"><div><b><a href="#" data-open="${esc(e.id)}">${esc(e.who)}</a></b> · ${esc(e.pair)} <span class="addr">${CHAINS[e.cid].name} ${adLink(e.cid,e.pool)}</span></div><span class="sm mut">${new Date(e.at).toLocaleString()}</span></div><div>${esc(e.text)} ${cls[e.dir]?`<span class="tag ${cls[e.dir]}">${txt[e.dir]||e.dir}</span>`:''}</div></div>`).join('')||'<div class="card mut">No changes detected yet. This browser now has a baseline; any change to fees, spread, stale limit, stop-loss, provider, tier, status or TVL (±20%) will appear here.</div>'}</div>`;
 }
 
 /* ---------- share card ---------- */
@@ -1054,12 +975,11 @@ async function shareCard(c){
 const cur=()=>S.curators.find(c=>c.id===S.sel);
 document.addEventListener('click',e=>{
  $('#main').classList.remove('quiet');
- const el=e.target.closest('[data-tab],[data-watch],[data-preset],[data-open],[data-cmp],[data-live],[data-act],[data-feat]');if(!el)return;
+ const el=e.target.closest('[data-tab],[data-preset],[data-open],[data-cmp],[data-live],[data-act],[data-feat]');if(!el)return;
  const d=el.dataset;if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault();
  
  if(d.feat){S.feat=d.feat;hero();paint(performance.now()/1000);document.querySelector(`[data-feat="${CSS.escape(d.feat)}"]`)?.focus({preventScroll:true})}
  else if(d.tab){S.tab=d.tab;render()}
- else if(d.watch)toggleWatch(d.watch);
  else if(d.preset){M.w=[...PRESETS[d.preset]];saveMatch();render()}
  else if(d.open){S.sel=d.open;S.tab='print';render();scrollTo(0,0)}
  else if(d.cmp){const i=S.cmp.indexOf(d.cmp);if(i>=0)S.cmp.splice(i,1);else if(S.cmp.length<4)S.cmp.push(d.cmp);else toast('Up to 4 curators.');render()}
@@ -1080,8 +1000,6 @@ document.addEventListener('click',e=>{
  else if(d.act==='stop'&&S.busy)S.busy.stop=true;
  else if(d.act==='live')toggleLive();
  else if(d.act==='card')shareCard(cur());
- else if(d.act==='notify')askNotify();
- else if(d.act==='clearFeed'){W.log=[];W.seen=Date.now();store.set('chg',[]);store.set('chgSeen',W.seen);render()}
  else if(d.act==='clear'){S.live={};store.set('live',{});S.curators.forEach(score);render()}
  else if(d.act==='export'){const c=cur(),blob=new Blob([JSON.stringify({curator:label(c),admins:[...c.admins],source:S.source,exportedAt:new Date().toISOString(),scores:c.ax,volatilityResponse:c.widen,history:S.hist[c.id]||null,pools:c.pools.map(p=>({...p,stockOracleCheck:stockOf(p)||null}))},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='curator-fingerprint-'+label(c).replace(/[^\w.-]+/g,'_').slice(0,40)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 });
@@ -1096,7 +1014,6 @@ document.addEventListener('change',async e=>{
  if(t.tagName==='SELECT')t.dataset.done='1';
  if(t.id==='histRange'||t.id==='swapRange')S[t.id]=t.value;
  if(t.dataset.opt){M[t.dataset.opt]=t.type==='checkbox'?t.checked:t.value;saveMatch();render();return}
- if(t.id==='onlyWatched'){W.only=t.checked;render();return}
  if(t.id==='chain'){S.chain=t.value;render()}else if(t.id==='sort'){S.sort=t.value;render()}else if(t.id==='pick'){S.sel=t.value;render()}
 
 });
